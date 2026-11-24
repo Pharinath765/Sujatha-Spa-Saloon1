@@ -1,0 +1,11 @@
+CUSTOM DOMAIN FIX - 28 Oct 2026
+
+This package uses the latest Favicon+SEO site with 6-image preview and rounded hover zoom.
+It forces fresh JS/CSS and JSON on the custom domain to avoid showing an older cached portfolio.
+Both domains should read the same Supabase site_content record using the same config.js.
+
+Cloudflare: Workers & Pages > sujatha-spa-saloon > Create deployment > Production.
+Upload extracted files at root.
+After deployment hard refresh Ctrl+Shift+R on both domains and compare.
+If portfolio content still differs, inspect Network requests to site_content and verify the live deployment and Supabase config; this package cannot guarantee the remote data is identical.
+Keep custom domain canonical; pages.dev remains noindex.

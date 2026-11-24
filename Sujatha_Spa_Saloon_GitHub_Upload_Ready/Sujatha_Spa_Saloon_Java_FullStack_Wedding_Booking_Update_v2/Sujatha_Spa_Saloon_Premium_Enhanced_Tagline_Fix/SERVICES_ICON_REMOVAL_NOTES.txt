@@ -1,0 +1,7 @@
+SERVICES PAGE UPDATE
+
+- Removed the decorative circular symbols shown beside service category headings (Skin Care, Hair Care, Hair Removal, Makeup Services, Saree Draping & Styling, Waxing, Hands and Feet, etc.).
+- Category headings now align cleanly without the icon gap.
+- Existing service names, descriptions, service lists, filters, Admin/Supabase service loading and all other page styling remain unchanged.
+- Existing mobile full-screen homepage update is preserved.
+- Desktop and mobile are both free of the category symbols.

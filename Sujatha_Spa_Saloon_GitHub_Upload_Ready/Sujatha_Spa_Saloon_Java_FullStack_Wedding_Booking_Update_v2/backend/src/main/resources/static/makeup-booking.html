@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Request wedding, engagement, Srimantham, pre-wedding and occasion makeup bookings at Sujatha Spa & Saloon.">
+<meta name="theme-color" content="#fff8f7"><title>Makeup Booking | Sujatha Spa & Saloon</title>
+<link rel="icon" href="/favicon.ico"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=makeup-booking-wedding-v2">
+<style>
+.booking-wrap{max-width:850px;margin:0 auto;padding:clamp(22px,5vw,54px) 18px 64px}
+.booking-card{background:#fff;border:1px solid #f0dadd;border-radius:20px;padding:clamp(18px,4vw,34px);box-shadow:0 12px 35px rgba(90,35,48,.06)}
+.booking-intro{text-align:center;margin-bottom:26px}.booking-intro h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(30px,7vw,46px);margin:8px 0}.booking-intro p{color:#806b70;line-height:1.65}
+.booking-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.booking-field{display:flex;flex-direction:column;gap:7px;min-width:0}.booking-field.full{grid-column:1/-1}.booking-field label,.booking-label{font-weight:600;font-size:14px}.booking-field input,.booking-field select,.booking-field textarea{width:100%;min-height:48px;padding:12px 13px;border:1px solid #e7bfc3;border-radius:11px;font:inherit;background:#fff;color:#3e3033;box-sizing:border-box}.booking-field textarea{min-height:105px;resize:vertical}.booking-event{border:1px solid #f0dadd;background:#fffafa;border-radius:15px;padding:18px;margin:16px 0}.booking-event h3{font-family:"Playfair Display",Georgia,serif;margin:0 0 14px;font-size:22px}.booking-event-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wedding-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wedding-choice{min-height:58px;display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #e7bfc3;border-radius:13px;background:#fff;cursor:pointer;font-size:13px;font-weight:500;line-height:1.4}
+.wedding-choice:has(input:checked){border-color:#a64e64;background:#fff1f3;box-shadow:0 0 0 1px #a64e64}
+.wedding-choice input{accent-color:#a64e64;width:18px;height:18px;flex:0 0 auto}
+#muhurthamFields[hidden],#receptionFields[hidden]{display:none}
+@media(max-width:600px){.wedding-choice-grid{grid-template-columns:1fr}.wedding-choice{min-height:48px}}.booking-submit{width:100%;min-height:50px;margin-top:20px;border:0;border-radius:12px;background:#a64e64;color:#fff;font:600 15px Poppins,sans-serif;cursor:pointer}.booking-help{font-size:12px;color:#806b70;line-height:1.5}.booking-message{margin-top:16px;padding:14px;border-radius:12px;line-height:1.55}.booking-message[hidden],#weddingFields[hidden]{display:none}.booking-message.success{background:#edf8ef;color:#245c31}.booking-message.error{background:#fff0f0;color:#8a2e36}
+@media(max-width:600px){.booking-wrap{padding:20px 13px 42px}.booking-card{border-radius:16px;padding:17px}.booking-form-grid,.booking-event-grid{grid-template-columns:1fr}.booking-field.full{grid-column:auto}.booking-event{padding:14px}.booking-submit{position:sticky;bottom:10px;box-shadow:0 5px 18px #6d314033}}
+</style>
+
+<style>
+[hidden]{display:none !important}
+.booking-success-dialog{width:min(92vw,470px);max-width:470px;border:1px solid #f0dadd;border-radius:22px;padding:0;color:#49333a;background:#fffaf8;box-shadow:0 24px 90px #29151d55}
+.booking-success-dialog::backdrop{background:rgba(38,22,29,.62);backdrop-filter:blur(3px)}
+.booking-success-content{padding:clamp(22px,5vw,34px);text-align:center}
+.booking-success-mark{width:54px;height:54px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#e8f5e9;color:#28733a;font-size:30px;font-weight:700}
+.booking-success-content h2{font:500 clamp(27px,6vw,34px) "Playfair Display",Georgia,serif;margin:8px 0 12px}
+.booking-success-content p{font-size:13px;line-height:1.7;color:#806b70}
+.booking-id-panel{margin:18px 0;padding:15px;border:1px dashed #d9aab2;border-radius:13px;background:#fff3f2;display:grid;gap:7px}
+.booking-id-panel span{font-size:10px;letter-spacing:2px;color:#806b70;font-weight:600}
+.booking-id-panel strong{font-size:20px;letter-spacing:1px;overflow-wrap:anywhere;color:#8f4056}
+.booking-success-note{margin:14px 0 18px}
+.booking-status-link{display:block;text-align:center;text-decoration:none;margin:0;width:100%;box-sizing:border-box}
+.booking-dialog-close{margin-top:11px;border:0;background:transparent;color:#806b70;padding:10px 18px;font:500 13px Poppins,sans-serif;cursor:pointer}
+.booking-dialog-close:hover{text-decoration:underline}
+</style>
+
+</head>
+<body id="top">
+<header class="header"><a class="brand" href="index.html"><img alt="Sujatha Spa & Saloon logo" src="assets/logo.webp"><span>SUJATHA<small>Spa & Saloon</small></span></a><button aria-expanded="false" aria-label="Toggle navigation" class="menu-toggle" id="menuToggle">☰</button><nav id="nav"><a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="portfolio.html">Our Work</a><a href="booking-status.html">Check Booking Status</a><a href="reviews.html">Reviews</a><a href="visit.html">Visit Us</a><a aria-current="page" href="makeup-booking.html">Makeup Booking</a></nav></header>
+<main class="booking-wrap">
+<div class="booking-intro"><span class="eyebrow">YOUR SPECIAL OCCASION</span><h1>Makeup Booking</h1><p>Send us your booking request. Our team will review it and confirm after approval.</p></div>
+<section class="booking-card">
+<form id="makeupBookingForm">
+<div class="booking-form-grid">
+<div class="booking-field"><label for="customerName">Customer name *</label><input id="customerName" name="customer_name" autocomplete="name" required maxlength="100" placeholder="Enter your full name"></div>
+<div class="booking-field"><label for="customerPhone">Phone number *</label><input id="customerPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="10-digit mobile number"></div>
+<div class="booking-field full"><label for="makeupType">Makeup type *</label><select id="makeupType" name="makeup_type" required><option value="">Choose makeup type</option><option>Wedding Makeup</option><option>Engagement Makeup</option><option>Srimantham Makeup</option><option>Pre-Wedding Makeup</option><option>Other Occasion Makeup</option></select></div>
+</div>
+<div id="weddingFields" hidden>
+<div class="booking-event">
+<h3>Wedding Makeup Details</h3>
+<div class="booking-field">
+<label class="booking-label">Wedding type *</label>
+<div class="wedding-choice-grid" role="radiogroup" aria-label="Wedding event selection">
+<label class="wedding-choice"><input type="radio" name="weddingSelection" value="muhurtham" checked><span>Muhurtham Only</span></label>
+<label class="wedding-choice"><input type="radio" name="weddingSelection" value="reception"><span>Reception Only</span></label>
+<label class="wedding-choice"><input type="radio" name="weddingSelection" value="both"><span>Both (Muhurtham &amp; Reception)</span></label>
+</div>
+</div>
+</div>
+<div class="booking-event" id="weddingDatesPanel">
+<h3>Event Dates &amp; Times</h3>
+<div class="booking-event-grid" id="muhurthamFields">
+<div class="booking-field"><label for="muhurthamDate">Muhurtham date *</label><input id="muhurthamDate" type="date"></div>
+<div class="booking-field"><label for="muhurthamTime">Muhurtham time *</label><input id="muhurthamTime" type="time"></div>
+</div>
+<div class="booking-event-grid" id="receptionFields" style="margin-top:14px" hidden>
+<div class="booking-field"><label for="receptionDate">Reception date *</label><input id="receptionDate" type="date"></div>
+<div class="booking-field"><label for="receptionTime">Reception time *</label><input id="receptionTime" type="time"></div>
+</div>
+</div>
+<div class="booking-field" style="margin:0 0 16px"><label for="weddingVenue">Venue *</label><input id="weddingVenue" maxlength="250" placeholder="Enter venue/address once for the selected event(s)"></div>
+</div>
+<div id="normalFields" class="booking-form-grid" hidden>
+<div class="booking-field"><label for="eventDate">Event date *</label><input id="eventDate" type="date"></div>
+<div class="booking-field"><label for="eventTime">Event time *</label><input id="eventTime" type="time"></div>
+<div class="booking-field full"><label for="eventVenue">Venue *</label><input id="eventVenue" maxlength="250" placeholder="Enter event venue"></div>
+</div>
+<div class="booking-field full" style="margin-top:16px"><label for="additionalRequirements">Additional requirements / special instructions</label><textarea id="additionalRequirements" name="additional_requirements" maxlength="1500" placeholder="Tell us about your makeup preferences or any special requirements"></textarea></div>
+<button class="booking-submit" id="submitBooking" type="submit">Submit Booking Request</button>
+<p class="booking-help">Submitting a request does not mean it is confirmed. Your booking will be confirmed only after admin approval.</p>
+<div id="bookingMessage" class="booking-message" role="status" aria-live="polite" hidden></div>
+</form>
+</section>
+<p style="text-align:center;margin-top:20px"><a href="booking-status.html">Already submitted? Check your booking status</a></p>
+</main>
+
+<dialog id="bookingSuccessDialog" class="booking-success-dialog" aria-labelledby="bookingSuccessTitle">
+  <div class="booking-success-content">
+    <div class="booking-success-mark" aria-hidden="true">✓</div>
+    <p class="eyebrow">REQUEST RECEIVED</p>
+    <h2 id="bookingSuccessTitle">Request Submitted!</h2>
+    <p>Your makeup booking request has been submitted successfully.</p>
+    <div class="booking-id-panel">
+      <span>YOUR BOOKING ID</span>
+      <strong id="successBookingId"></strong>
+    </div>
+    <p class="booking-success-note">Your request is <strong>pending admin approval</strong>. Please save your Booking ID. You can check the status using this ID and the mobile number you registered.</p>
+    <a class="booking-submit booking-status-link" href="booking-status.html">Check Booking Status</a>
+    <button type="button" class="booking-dialog-close" id="closeBookingDialog">Close</button>
+  </div>
+</dialog>
+
+<footer class="site-footer"><div class="footer-grid"><div class="footer-brand"><a class="footer-logo" href="index.html"><img alt="Sujatha Spa & Saloon logo" height="72" loading="lazy" src="assets/logo.webp" width="72"><span><strong>SUJATHA</strong><small>Spa & Saloon</small></span></a><p>Beauty, bridal and personal care in Somandepalli, Andhra Pradesh.</p></div><div><h3>Quick links</h3><a href="index.html">Home</a><a href="about.html">About</a><a href="services.html">Services</a><a href="portfolio.html">Our Work</a><a href="booking-status.html">Check Booking Status</a></div><div><h3>Makeup Booking</h3><a href="makeup-booking.html">Book Makeup</a></div><div><h3>Connect</h3><a href="tel:+917842288764">Call the salon</a><a id="footerWhatsApp" target="_blank" rel="noopener">WhatsApp</a><p class="footer-address" id="footerAddress">Bhaskar Reddy Complex, Hindupur Road, Somandepalle, Andhra Pradesh 515122</p></div></div><div class="footer-bottom"><span class="footer-copyright"><small>© <span id="year"></span> Sujatha Spa & Saloon. All rights reserved.</small></span><a class="back-top" href="#top">Back to top ↑</a></div></footer>
+<script src="config.js"></script><script src="app.js"></script><script src="makeup-booking.js?v=20261123-wedding-v2"></script>
+</body></html>

@@ -1,0 +1,16 @@
+MOBILE HOME HERO UPDATE
+
+- The mobile homepage hero now occupies one full screen below the mobile header.
+- Text, buttons, logo and tagline are enlarged and spaced to use the available screen area more effectively.
+- The tagline remains on one line.
+- Small-phone and short-height phone adjustments are included to reduce clipping.
+- Changes are limited to the mobile breakpoint (760px and below); desktop styles are unchanged.
+- Admin-managed services logic from the previous update is preserved.
+
+Test locally before deployment:
+1. Extract the ZIP.
+2. Open index.html and use Chrome device emulation or a real phone.
+3. Test common phone widths, especially 360px, 375px, 390px and 412px.
+4. Check both portrait and landscape orientations.
+5. Confirm the hero content fits in the viewport and the footer appears after scrolling.
+6. Confirm Services still reflect changes saved through the Admin dashboard.

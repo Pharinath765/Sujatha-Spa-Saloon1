@@ -1,0 +1,28 @@
+Sujatha Spa & Saloon - Admin Booking Calendar Update
+
+What changed:
+- Added a "Booking calendar" item to the admin dashboard navigation.
+- Dates containing pending or approved makeup event appointments are highlighted in rose.
+- Each date shows the number of event appointments.
+- Selecting a date lists each appointment with customer name, phone, makeup type,
+  event label, time, venue, booking status, and additional requirements.
+- Rejected requests remain visible in the Makeup Bookings list but do not block
+  dates on the calendar.
+- Wedding Makeup creates separate calendar events for Muhurtham and Reception,
+  using the existing shared venue field.
+- Previous/Next month navigation is included.
+- Calendar data is loaded from the existing /api/admin/bookings endpoint.
+- No database schema migration or customer booking form changes are required.
+
+Install:
+Replace the existing project with this updated project folder, or copy the updated
+admin.html and admin.js into:
+backend/src/main/resources/static/
+
+Keep all other files from this ZIP. Run the Spring Boot application as usual.
+After signing in to /admin.html, choose "Booking calendar" in the admin menu.
+
+Note:
+The calendar displays Pending and Approved appointments. A wedding booking with
+both events is shown on both event dates. The Makeup Bookings section continues
+to show all requests, including Rejected requests.

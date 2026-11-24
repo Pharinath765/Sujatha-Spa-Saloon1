@@ -1,0 +1,1 @@
+Replace only style.css in your latest working website folder with this file. Keep all other files unchanged, including index.html, favicon files, config.js, admin.js, app.js, and sitemap.xml. Deploy the complete website folder to Cloudflare Pages.

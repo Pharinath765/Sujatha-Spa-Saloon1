@@ -1,0 +1,6 @@
+Mobile homepage footer visibility fix
+
+- On screens 760px wide or narrower, the homepage hero now has a minimum height equal to the viewport height minus the 64px mobile header.
+- This keeps the footer below the initial mobile screen; visitors see it after scrolling.
+- The change is scoped to the homepage hero only. Desktop layout, other pages, admin dashboard, Supabase, services and portfolio data are unchanged.
+- Deploy the extracted folder contents to Cloudflare Pages Production.

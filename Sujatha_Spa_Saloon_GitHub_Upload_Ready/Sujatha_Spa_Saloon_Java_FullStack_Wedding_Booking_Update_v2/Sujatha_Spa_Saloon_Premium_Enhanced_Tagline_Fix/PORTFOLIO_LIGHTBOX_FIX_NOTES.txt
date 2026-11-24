@@ -1,0 +1,13 @@
+PORTFOLIO LIGHTBOX CONTROL FIX
+
+Fixed the portfolio image viewer controls:
+- Close (×) button now closes the enlarged image.
+- Previous and Next buttons navigate through portfolio photos.
+- Escape closes the viewer; Left/Right keyboard arrows navigate.
+- Mobile swipe navigation is retained.
+
+Root cause: app.js was loaded before the portfolio lightbox HTML existed. The setup function ran too early and could not find or attach click handlers to the controls. The scripts are now loaded after the lightbox markup, and the controls use explicit event listeners.
+
+No service data, admin dashboard code, Supabase configuration, or portfolio content was intentionally changed.
+
+Deploy: upload the contents of this folder to the existing Cloudflare Pages project as a production deployment, preserving the current Supabase configuration.

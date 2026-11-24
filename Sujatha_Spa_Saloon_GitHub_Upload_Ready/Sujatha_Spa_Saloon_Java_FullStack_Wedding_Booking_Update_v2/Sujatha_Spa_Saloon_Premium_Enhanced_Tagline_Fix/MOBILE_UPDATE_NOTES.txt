@@ -1,0 +1,17 @@
+SUJATHA SPA & SALOON — MOBILE HERO UPDATE
+
+What changed:
+- Updated only the phone/tablet hero presentation in style.css (max-width: 760px).
+- Improved heading, description, CTA sizing, spacing, logo frame and tagline proportions.
+- Added a compact-phone adjustment for screens 360px wide and below.
+- Preserved desktop styling.
+- Homepage hero image is explicitly the original assets/logo.webp; portfolio photos remain in the portfolio gallery.
+- Existing services loading from Supabase and admin dashboard files are preserved. No service list or service content was hardcoded or changed.
+
+Deployment:
+1. Extract this ZIP.
+2. In the extracted project folder, select all website files and folders (including index.html, style.css, app.js, admin.html, admin.js, config.js, assets, and _headers).
+3. Upload the contents to the existing Cloudflare Pages project as a Production deployment.
+4. After deployment, open the site on a phone and refresh. If an old version appears, clear the browser cache or reload the page.
+
+No new dependencies were introduced.

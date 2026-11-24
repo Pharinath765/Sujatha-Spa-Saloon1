@@ -1,0 +1,4 @@
+# Friendly routes for the makeup booking flow
+/makeup-booking    /makeup-booking.html    200
+/booking-status    /booking-status.html    200
+/admin             /admin.html             200

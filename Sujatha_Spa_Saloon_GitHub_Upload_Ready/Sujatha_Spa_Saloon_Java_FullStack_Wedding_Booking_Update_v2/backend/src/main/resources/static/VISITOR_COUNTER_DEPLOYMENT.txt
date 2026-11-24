@@ -1,0 +1,29 @@
+SUJATHA SPA & SALOON — WEBSITE VISITOR COUNTER
+
+WHAT THIS DOES
+- Adds a visitor count to the footer on the home, About, Services, Portfolio, Reviews and Visit Us pages.
+- Every page load/refresh increments the shared total once.
+- The total is stored in Supabase, so it persists across deployments.
+- This counts page views, not unique people. Reloads and navigation to another page count again.
+- If the database setup has not been run, the footer shows a dash until configured.
+
+REQUIRED ONE-TIME SUPABASE SETUP (DO THIS BEFORE OR AFTER DEPLOYMENT)
+1. Open https://supabase.com/dashboard and select the project already used by this website.
+2. Open SQL Editor.
+3. Click New query.
+4. Open VISITOR_COUNTER_SETUP.sql from this ZIP, copy all its contents, paste into SQL Editor.
+5. Click Run. The script creates a protected counter table and a single atomic increment function.
+6. Deploy the website ZIP to Cloudflare Pages > sujatha-spa-saloon > Create deployment > Production.
+7. Upload the CONTENTS of the extracted folder (so index.html and _headers are at the deployment root).
+8. Open https://sujathaspandsaloon.in/ and scroll to the footer. The counter should display a number.
+9. Refresh once: the number should increase by one.
+
+SECURITY / ADMIN
+- Uses the existing Supabase URL and publishable/anon key in config.js.
+- No service-role key or admin password is added to the website.
+- The table has RLS enabled and direct public table access is revoked.
+- Visitors can only call the narrowly scoped increment function; they cannot read or edit arbitrary site content through this feature.
+- Existing admin dashboard, editable services, portfolio and site settings are left intact.
+
+NOTE
+A visitor counter is a public page-view counter, not an analytics-grade unique visitor metric. Automated bots may also create page views. Do not reset/delete the counter table if you want the total to persist.

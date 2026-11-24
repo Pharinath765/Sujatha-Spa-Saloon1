@@ -1,0 +1,1145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f5f6">
+<title>Admin | Sujatha Spa & Saloon</title>
+
+<link rel="stylesheet" href="style.css?v=20261107-fix2">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --rose: #a64e64;
+    --rose-dark: #873c52;
+    --rose-light: #f9edf0;
+    --background: #f7f5f6;
+    --white: #ffffff;
+    --text: #30262a;
+    --muted: #81747a;
+    --border: #eee2e5;
+    --shadow: 0 8px 28px rgba(48,30,38,.055);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body.admin-body {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    background: var(--background);
+    color: var(--text);
+    font-family: 'Poppins', sans-serif;
+}
+
+/* HEADER */
+
+.admin-top {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    min-height: 76px;
+    padding: 12px 35px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 3px 15px rgba(0,0,0,.035);
+}
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text);
+}
+
+.admin-brand img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.admin-brand strong {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    letter-spacing: 1px;
+}
+
+.admin-brand small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.admin-top-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.admin-top-right a {
+    text-decoration: none;
+}
+
+/* MAIN CONTAINER */
+
+.admin-shell {
+    width: min(100% - 48px, 1480px);
+    max-width: 1480px;
+    margin: auto;
+    padding: 32px 0 50px;
+}
+
+/* LOGIN */
+
+.admin-login {
+    max-width: 460px;
+    margin: 7vh auto;
+}
+
+.admin-login .admin-panel {
+    padding: 32px;
+    box-shadow: 0 15px 45px rgba(48,30,38,.08);
+}
+
+.admin-login h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+}
+
+/* DASHBOARD LAYOUT */
+
+#dashboard[hidden] {
+    display: none !important;
+}
+
+#dashboard {
+    display: grid;
+    grid-template-columns: 250px minmax(0,1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 28px;
+    row-gap: 20px;
+    align-items: start;
+}
+
+#dashboard > .admin-heading {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 5px 0;
+}
+
+.admin-heading .eyebrow {
+    color: var(--rose);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+}
+
+.admin-heading h1 {
+    margin: 8px 0;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px,3.5vw,44px);
+    font-weight: 600;
+}
+
+.admin-muted {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* SIDEBAR */
+
+#dashboard > .admin-nav {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    position: sticky;
+    top: 94px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+}
+
+#dashboard > .admin-nav::before {
+    content: "SALON WORKSPACE";
+    padding: 5px 10px 12px;
+    color: #a08c93;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.admin-nav button {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: #67565d;
+    font-family: 'Poppins',sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.admin-nav button:hover {
+    background: var(--rose-light);
+    color: var(--rose);
+    transform: translateX(3px);
+}
+
+.admin-nav button.active {
+    background: var(--rose);
+    color: white;
+    border-color: var(--rose);
+    box-shadow: 0 6px 15px rgba(166,78,100,.2);
+}
+
+/* DASHBOARD CONTENT */
+
+#dashboard > .admin-view {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+}
+
+#dashboard > #status {
+    grid-column: 2;
+    grid-row: 3;
+}
+
+.admin-view[hidden] {
+    display: none !important;
+}
+
+/* STATISTICS */
+
+.admin-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.admin-stat {
+    position: relative;
+    overflow: hidden;
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    padding: 19px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    transition: .2s;
+}
+
+.admin-stat::after {
+    content: "";
+    position: absolute;
+    top: -25px;
+    right: -25px;
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: var(--rose-light);
+}
+
+.admin-stat:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(48,30,38,.09);
+}
+
+.admin-stat span,
+.admin-stat strong,
+.admin-stat small {
+    position: relative;
+    z-index: 1;
+}
+
+.admin-stat span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.admin-stat strong {
+    color: var(--rose);
+    font-size: 32px;
+    line-height: 1.2;
+}
+
+.admin-stat small {
+    color: #9a8b90;
+    font-size: 10px;
+}
+
+/* PANELS */
+
+.admin-panel {
+    margin: 0 0 22px;
+    padding: 25px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+}
+
+.admin-panel h2 {
+    margin: 0 0 10px;
+    color: var(--text);
+    font-family: 'Playfair Display',serif;
+    font-size: 26px;
+}
+
+#view-home .admin-panel {
+    padding: 28px;
+    background: linear-gradient(115deg,#fff 0%,#fff 72%,#fbf0f3 100%);
+}
+
+/* BUTTONS */
+
+.admin-btn {
+    min-height: 42px;
+    padding: 11px 17px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--rose);
+    color: white;
+    font-family: 'Poppins',sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.admin-btn:hover {
+    background: var(--rose-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(166,78,100,.18);
+}
+
+.admin-btn.secondary {
+    background: var(--rose-light);
+    color: var(--rose-dark);
+}
+
+.admin-btn.secondary:hover {
+    background: #f1dce2;
+}
+
+.admin-btn.danger {
+    background: #8d3946;
+}
+
+.admin-btn:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+/* FORMS */
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+}
+
+.admin-field {
+    display: grid;
+    gap: 7px;
+    margin: 13px 0;
+}
+
+.admin-field label {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-field input,
+.admin-field textarea,
+.admin-field select,
+.service-edit-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    color: var(--text);
+    font-family: 'Poppins',sans-serif;
+    font-size: 13px;
+}
+
+.admin-field textarea {
+    min-height: 90px;
+}
+
+.admin-field input:focus,
+.admin-field textarea:focus,
+.admin-field select:focus,
+.service-edit-input:focus {
+    outline: none;
+    border-color: var(--rose);
+    box-shadow: 0 0 0 3px rgba(166,78,100,.1);
+}
+
+/* BOOKINGS */
+
+.booking-admin-row {
+    margin: 13px 0;
+    padding: 18px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: .2s;
+}
+
+.booking-admin-row:hover {
+    border-color: #d9a5b1;
+    box-shadow: var(--shadow);
+}
+
+.booking-admin-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.booking-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: capitalize;
+    background: #fff0d5;
+    color: #79500b;
+}
+
+.booking-status.approved {
+    background: #e5f5e9;
+    color: #26723b;
+}
+
+.booking-status.rejected {
+    background: #fde8e8;
+    color: #963d4c;
+}
+
+/* SERVICES */
+
+.service-category {
+    margin: 12px 0;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: white;
+}
+
+.service-category-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.service-item-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.service-add-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+/* GALLERY */
+
+.gallery-admin-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.gallery-admin-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.gallery-item-editor {
+    padding: 14px;
+    margin-top: 10px;
+    border-radius: 12px;
+    background: #fcf4f6;
+}
+
+/* CALENDAR */
+
+.calendar-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 22px 0 16px;
+}
+
+.calendar-toolbar strong {
+    font-family: 'Playfair Display',serif;
+    font-size: 22px;
+    text-align: center;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7,minmax(0,1fr));
+    gap: 8px;
+}
+
+.calendar-weekdays {
+    margin-bottom: 8px;
+}
+
+.calendar-weekdays span {
+    padding: 9px 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.calendar-day {
+    min-height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: white;
+    color: var(--text);
+    font-family: 'Poppins',sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.calendar-day:hover {
+    border-color: var(--rose);
+    transform: translateY(-2px);
+}
+
+.calendar-day.empty {
+    visibility: hidden;
+}
+
+.calendar-day.booked {
+    background: #f8dfe5;
+    border-color: #d99aaa;
+    color: #71384a;
+    font-weight: 700;
+}
+
+.calendar-day.selected {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+}
+
+.calendar-day .calendar-count {
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.calendar-legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.calendar-legend span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.calendar-key {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background: #f8dfe5;
+    border: 1px solid #d99aaa;
+}
+
+.calendar-key.available {
+    background: white;
+    border-color: #e7dfe0;
+}
+
+.calendar-day-details {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.calendar-appointment {
+    margin: 12px 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: #fffdfd;
+}
+
+.calendar-appointment h3 {
+    margin: 0 0 7px;
+    font-family: 'Playfair Display',serif;
+    font-size: 18px;
+}
+
+.calendar-appointment p {
+    margin: 5px 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* STATUS MESSAGE */
+
+.admin-message {
+    padding: 13px;
+    margin: 12px 0;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--rose-light);
+    color: var(--rose-dark);
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px) {
+    #dashboard {
+        grid-template-columns: 215px minmax(0,1fr);
+        column-gap: 18px;
+    }
+
+    .admin-stat-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:760px) {
+    .admin-shell {
+        width: calc(100% - 30px);
+        padding: 20px 0 35px;
+    }
+
+    #dashboard {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    #dashboard > .admin-heading,
+    #dashboard > .admin-nav,
+    #dashboard > .admin-view,
+    #dashboard > #status {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #dashboard > .admin-nav {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 7px;
+        padding: 12px;
+    }
+
+    #dashboard > .admin-nav::before {
+        grid-column: 1 / -1;
+    }
+
+    #dashboard > .admin-nav button {
+        text-align: center;
+        padding: 11px 8px;
+        font-size: 11px;
+    }
+
+    .admin-top {
+        padding: 11px 15px;
+    }
+
+    .admin-stat-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .admin-stat {
+        min-height: 100px;
+        padding: 14px;
+    }
+
+    .admin-stat strong {
+        font-size: 27px;
+    }
+
+    .admin-panel {
+        padding: 17px;
+    }
+
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:480px) {
+    .calendar-weekdays,
+    .calendar-grid {
+        gap: 4px;
+    }
+
+    .calendar-day {
+        min-height: 45px;
+        padding: 3px;
+        font-size: 11px;
+        border-radius: 8px;
+    }
+
+    .calendar-toolbar strong {
+        font-size: 16px;
+    }
+
+    .calendar-toolbar .admin-btn {
+        padding: 9px 10px;
+        font-size: 10px;
+    }
+}
+
+.admin-btn:focus-visible,
+.admin-nav button:focus-visible,
+.calendar-day:focus-visible {
+    outline: 3px solid #d99aaa;
+    outline-offset: 3px;
+}
+</style>
+</head>
+
+<body class="admin-body">
+
+<header class="admin-top">
+    <a class="admin-brand" href="index.html">
+        <img src="assets/logo.webp" alt="Sujatha Spa and Saloon logo">
+        <span>
+            <strong>SUJATHA</strong>
+            <small>Spa & Saloon · Admin</small>
+        </span>
+    </a>
+
+    <div class="admin-top-right">
+        <a class="admin-muted" href="index.html">View website ↗</a>
+        <button id="signOut" class="admin-btn secondary" hidden>Sign out</button>
+    </div>
+</header>
+
+<main class="admin-shell">
+
+    <!-- ADMIN LOGIN -->
+    <section id="login" class="admin-login">
+        <div class="admin-panel">
+            <p class="eyebrow">WELCOME BACK</p>
+            <h1>Admin sign in</h1>
+            <p class="admin-muted">
+                Sign in to manage bookings, services and portfolio photos.
+            </p>
+
+            <div class="admin-field">
+                <label for="email">Email address</label>
+                <input id="email" type="email" autocomplete="username"
+                       placeholder="Enter admin email">
+            </div>
+
+            <div class="admin-field">
+                <label for="password">Password</label>
+                <input id="password" type="password"
+                       autocomplete="current-password"
+                       placeholder="Enter password">
+            </div>
+
+            <button id="signIn" class="admin-btn" style="width:100%">
+                Sign in
+            </button>
+
+            <p id="loginMessage" class="admin-muted" role="status"></p>
+        </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+    <section id="dashboard" hidden>
+
+        <div class="admin-heading">
+            <p class="eyebrow">SALON MANAGEMENT</p>
+            <h1>Good day!</h1>
+            <p class="admin-muted">
+                Your salon at a glance. Choose a task from the menu to get started.
+            </p>
+        </div>
+
+        <!-- SIDEBAR -->
+        <nav class="admin-nav" aria-label="Admin sections">
+            <button class="active" data-view="home">Overview</button>
+            <button data-view="bookings">Makeup bookings</button>
+            <button data-view="calendar">Booking calendar</button>
+            <button data-view="services">Manage services</button>
+            <button data-view="gallery">Portfolio gallery</button>
+            <button data-view="settings">Website settings</button>
+        </nav>
+
+        <!-- OVERVIEW -->
+        <section class="admin-view" id="view-home">
+
+            <div class="admin-stat-grid">
+
+                <div class="admin-stat">
+                    <span class="admin-muted">Pending requests</span>
+                    <strong id="pendingCount">—</strong>
+                    <small>Needs your attention</small>
+                </div>
+
+                <div class="admin-stat">
+                    <span class="admin-muted">Approved bookings</span>
+                    <strong id="approvedCount">—</strong>
+                    <small>Confirmed customers</small>
+                </div>
+
+                <div class="admin-stat">
+                    <span class="admin-muted">Rejected requests</span>
+                    <strong id="rejectedCount">—</strong>
+                    <small>Not approved</small>
+                </div>
+
+                <div class="admin-stat">
+                    <span class="admin-muted">Total bookings</span>
+                    <strong id="totalCount">—</strong>
+                    <small>All requests received</small>
+                </div>
+
+                <div class="admin-stat">
+                    <span class="admin-muted">Portfolio items</span>
+                    <strong id="galleryCount">—</strong>
+                    <small>Photos and videos</small>
+                </div>
+
+            </div>
+
+            <div class="admin-panel">
+                <h2>Quick help</h2>
+                <p class="admin-muted">
+                    Welcome! Manage customer makeup requests, update salon
+                    services and look after your portfolio here. Your existing
+                    portfolio photos and videos are kept safe when you edit
+                    service details.
+                </p>
+                <button class="admin-btn" data-go="bookings">
+                    Open makeup bookings
+                </button>
+            </div>
+
+        </section>
+
+        <!-- MAKEUP BOOKINGS -->
+        <section class="admin-view" id="view-bookings" hidden>
+
+            <div class="admin-panel">
+                <h2>Makeup bookings</h2>
+
+                <p class="admin-muted">
+                    Review requests and update their status. WhatsApp opens
+                    with a prepared message; press Send in WhatsApp to send it.
+                </p>
+
+                <div class="admin-actions">
+                    <button id="refreshBookings" class="admin-btn secondary">
+                        Refresh bookings
+                    </button>
+
+                    <select id="bookingFilter" class="service-edit-input"
+                            style="max-width:190px">
+                        <option value="all">All bookings</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+
+                <div id="bookingList" aria-live="polite"></div>
+            </div>
+
+        </section>
+
+        <!-- BOOKING CALENDAR -->
+        <section class="admin-view" id="view-calendar" hidden>
+
+            <div class="admin-panel">
+                <h2>Makeup booking calendar</h2>
+
+                <p class="admin-muted">
+                    Dates highlighted in rose have one or more makeup events.
+                    Select a highlighted date to see who booked, the makeup
+                    type and appointment time.
+                </p>
+
+                <div class="calendar-toolbar">
+                    <button id="calendarPrev" class="admin-btn secondary"
+                            type="button" aria-label="Previous month">
+                        ‹ Previous
+                    </button>
+
+                    <strong id="calendarMonth" aria-live="polite"></strong>
+
+                    <button id="calendarNext" class="admin-btn secondary"
+                            type="button" aria-label="Next month">
+                        Next ›
+                    </button>
+                </div>
+
+                <div class="calendar-weekdays">
+                    <span>Sun</span>
+                    <span>Mon</span>
+                    <span>Tue</span>
+                    <span>Wed</span>
+                    <span>Thu</span>
+                    <span>Fri</span>
+                    <span>Sat</span>
+                </div>
+
+                <div id="calendarGrid" class="calendar-grid"
+                     aria-label="Booking calendar"></div>
+
+                <div class="calendar-legend">
+                    <span>
+                        <i class="calendar-key booked"></i>
+                        Booked date
+                    </span>
+                    <span>
+                        <i class="calendar-key available"></i>
+                        No booking
+                    </span>
+                </div>
+
+                <div id="calendarDayDetails" class="calendar-day-details"
+                     aria-live="polite">
+                    <p class="admin-muted">
+                        Select a date to view its appointments.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- MANAGE SERVICES -->
+        <section class="admin-view" id="view-services" hidden>
+
+            <div class="admin-panel">
+                <h2>Manage services</h2>
+
+                <p class="admin-muted">
+                    Add, rename or remove services using these simple controls.
+                    No code or JSON editing is needed.
+                </p>
+
+                <div id="serviceEditor"></div>
+
+                <div class="admin-actions">
+                    <button id="addCategory" class="admin-btn secondary">
+                        + Add category
+                    </button>
+
+                    <button id="saveServices" class="admin-btn">
+                        Save all service changes
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PORTFOLIO GALLERY -->
+        <section class="admin-view" id="view-gallery" hidden>
+
+            <div class="admin-panel">
+                <h2>Portfolio gallery</h2>
+
+                <p class="admin-muted">
+                    Existing portfolio records and image URLs are loaded from
+                    your current database. This editor only updates gallery
+                    details. It does not delete files from Supabase Storage.
+                </p>
+
+                <div class="admin-actions">
+                    <button id="backupGallery" class="admin-btn secondary">
+                        Download gallery backup
+                    </button>
+                </div>
+
+                <div id="portfolioSections">
+                    <h3>Portfolio sections</h3>
+
+                    <p class="admin-muted">
+                        Rename a section to update its label on existing items.
+                    </p>
+
+                    <div id="portfolioSectionList"></div>
+
+                    <div class="service-add-row">
+                        <input id="newPortfolioSection"
+                               class="service-edit-input"
+                               placeholder="New section name">
+
+                        <button id="addPortfolioSection"
+                                class="admin-btn secondary">
+                            Add section
+                        </button>
+                    </div>
+                </div>
+
+                <hr style="border:0;border-top:1px solid #eee2e5;margin:20px 0">
+
+                <h3>Add a portfolio item</h3>
+
+                <div class="admin-grid">
+
+                    <div class="admin-field">
+                        <label for="photoTitle">Photo title</label>
+                        <input id="photoTitle" placeholder="e.g. Bridal look">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="photoUrl">Public HTTPS image/video URL</label>
+                        <input id="photoUrl" type="url"
+                               placeholder="Paste image URL">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="photoSection">Portfolio section</label>
+                        <select id="photoSection"></select>
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="photoType">Media type</label>
+                        <select id="photoType">
+                            <option value="image">Image</option>
+                            <option value="video">Video</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button id="addPhoto" class="admin-btn">
+                    Add portfolio item
+                </button>
+
+                <div id="galleryItems"></div>
+            </div>
+
+        </section>
+
+        <!-- WEBSITE SETTINGS -->
+        <section class="admin-view" id="view-settings" hidden>
+
+            <div class="admin-panel">
+                <h2>Website settings</h2>
+
+                <p class="admin-muted">
+                    Update your salon contact details.
+                </p>
+
+                <div class="admin-grid">
+
+                    <div class="admin-field">
+                        <label for="whatsappNumber">
+                            WhatsApp number (country code + number)
+                        </label>
+                        <input id="whatsappNumber">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="instagramUrl">Instagram URL</label>
+                        <input id="instagramUrl">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="mapsUrl">Google Maps URL</label>
+                        <input id="mapsUrl">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="reviewUrl">Google review link</label>
+                        <input id="reviewUrl">
+                    </div>
+
+                </div>
+
+                <div class="admin-field">
+                    <label for="addressField">Salon address</label>
+                    <textarea id="addressField"></textarea>
+                </div>
+
+                <button id="saveSettings" class="admin-btn">
+                    Save settings
+                </button>
+            </div>
+
+        </section>
+
+        <p id="status" class="admin-message" role="status"
+           aria-live="polite"></p>
+
+    </section>
+
+</main>
+
+<script src="config.js"></script>
+<script src="admin.js?v=20261107-dashboard2"></script>
+
+</body>
+</html>

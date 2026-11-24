@@ -1,0 +1,21 @@
+SUJATHA_SPA_SALOON_PREMIUM_ENHANCED_TAGLINE_FIX — MOBILE LAYOUT AND ADMIN SERVICES UPDATE
+
+Changes:
+- Mobile-only hero height fix: the homepage hero now uses its content height instead of forcing a full viewport height. This removes the large blank area below the logo/tagline.
+- Desktop layout rules are unchanged.
+- Existing mobile typography, buttons, circular logo and single-line tagline are retained.
+- Customer-facing services now use the complete services object saved in Supabase Admin. When an admin removes or renames a service, the old bundled data.json entry will no longer be merged back into the website.
+- If no services object has ever been saved in Supabase, data.json remains the initial fallback.
+- Shared CSS/JS query versions were updated to encourage browsers to load the new files.
+
+Important:
+- The Admin dashboard remains the place to edit services.
+- Save the complete services JSON in Admin after making changes.
+- Supabase credentials/schema and existing site functionality were not intentionally changed.
+
+Deployment:
+1. Extract this ZIP.
+2. Open the extracted project folder.
+3. Upload all files and folders inside it to the existing Cloudflare Pages project as a Production deployment.
+4. Test the homepage on a phone and confirm the hero ends just below the logo/tagline; the footer should follow naturally on scroll.
+5. Test Admin by changing a service, saving, and refreshing the customer Services page.

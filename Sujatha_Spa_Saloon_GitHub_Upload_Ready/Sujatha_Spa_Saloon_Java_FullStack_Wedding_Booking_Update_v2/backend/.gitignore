@@ -1,0 +1,24 @@
+
+# Java / Maven
+target/
+*.class
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Database backups
+*.sql
+*.sql.zip
+*.dump
+
+# IDE files
+.classpath
+.project
+.settings/
+.idea/
+.vscode/
+
+# Logs
+*.log

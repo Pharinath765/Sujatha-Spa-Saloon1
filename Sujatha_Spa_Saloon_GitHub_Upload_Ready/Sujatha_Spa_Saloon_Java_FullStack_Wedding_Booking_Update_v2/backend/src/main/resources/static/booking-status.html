@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fff8f5">
+
+    <title>Check Booking Status | Sujatha Spa &amp; Saloon</title>
+
+    <link rel="stylesheet" href="style.css?v=booking-status-fix-2">
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        .status-wrap {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            max-width: 650px;
+            margin: 0 auto;
+            padding: clamp(28px, 7vw, 70px) 16px;
+            min-height: 55vh;
+        }
+
+        .status-card {
+            display: block !important;
+            visibility: visible !important;
+            background: #fff;
+            border: 1px solid #f0dadd;
+            border-radius: 18px;
+            padding: clamp(20px, 5vw, 36px);
+            box-shadow: 0 12px 35px #5a23300d;
+        }
+
+        .status-card h1 {
+            font: 500 clamp(30px, 7vw, 42px)/1.2 "Playfair Display", Georgia, serif;
+            margin: 12px 0;
+        }
+
+        .status-card p {
+            color: #806b70;
+            line-height: 1.8;
+        }
+
+        .status-field {
+            display: grid;
+            gap: 7px;
+            margin: 16px 0;
+        }
+
+        .status-field label {
+            font-weight: 500;
+        }
+
+        .status-field input {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 48px;
+            padding: 12px;
+            border: 1px solid #e7bfc3;
+            border-radius: 10px;
+            background: #fff;
+            font: inherit;
+            color: #49333a;
+        }
+
+        .status-btn {
+            display: block;
+            width: 100%;
+            min-height: 48px;
+            background: #a64e64;
+            color: #fff;
+            border: 0;
+            border-radius: 10px;
+            font: 600 15px Poppins, sans-serif;
+            cursor: pointer;
+        }
+
+        .status-btn:hover {
+            background: #873b50;
+        }
+
+        .status-result {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #fff8f7;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+        }
+
+        .status-result[hidden] {
+            display: none !important;
+        }
+
+        .status-pill {
+            display: inline-block;
+            border-radius: 99px;
+            padding: 5px 12px;
+            font-weight: 600;
+            background: #fff0d5;
+            color: #79500b;
+        }
+
+        .status-pill.approved {
+            background: #e7f5e9;
+            color: #236331;
+        }
+
+        .status-pill.rejected {
+            background: #fde8e8;
+            color: #8b3030;
+        }
+
+        @media (max-width: 720px) {
+            .status-wrap {
+                padding: 28px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body id="top">
+
+    <header class="header">
+
+        <a class="brand" href="index.html">
+            <img alt="Sujatha Spa &amp; Saloon logo" src="assets/logo.webp">
+
+            <span>
+                SUJATHA
+                <small>Spa &amp; Saloon</small>
+            </span>
+        </a>
+
+        <button
+            type="button"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+            class="menu-toggle"
+            id="menuToggle">
+            ☰
+        </button>
+
+        <nav id="nav" aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="services.html">Services</a>
+            <a href="portfolio.html">Our Work</a>
+            <a href="booking-status.html" aria-current="page">Check Booking Status</a>
+            <a href="reviews.html">Reviews</a>
+            <a href="visit.html">Visit Us</a>
+            <a href="makeup-booking.html">Makeup Booking</a>
+        </nav>
+
+    </header>
+
+    <main class="status-wrap">
+
+        <section class="status-card">
+
+            <span class="eyebrow">BOOKING UPDATE</span>
+
+            <h1>Check Booking Status</h1>
+
+            <p>
+                Enter your Booking ID and the mobile number
+                used when submitting the request.
+            </p>
+
+            <form id="statusForm">
+
+                <div class="status-field">
+                    <label for="bookingId">Booking ID</label>
+
+                    <input
+                        id="bookingId"
+                        name="bookingId"
+                        type="text"
+                        required
+                        autocomplete="off"
+                        placeholder="Example: MK-ABC12345">
+                </div>
+
+                <div class="status-field">
+                    <label for="statusPhone">Registered mobile number</label>
+
+                    <input
+                        id="statusPhone"
+                        name="phone"
+                        type="tel"
+                        inputmode="tel"
+                        required
+                        autocomplete="tel"
+                        placeholder="Enter your mobile number">
+                </div>
+
+                <button class="status-btn" type="submit">
+                    Check Status
+                </button>
+
+            </form>
+
+            <div
+                id="statusResult"
+                class="status-result"
+                role="status"
+                aria-live="polite"
+                hidden>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="booking-status.js?v=booking-status-fix-2" defer></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const toggle = document.getElementById('menuToggle');
+            const nav = document.getElementById('nav');
+
+            if (toggle && nav) {
+
+                toggle.addEventListener('click', function () {
+
+                    const isOpen = nav.classList.toggle('open');
+
+                    toggle.setAttribute(
+                        'aria-expanded',
+                        String(isOpen)
+                    );
+
+                    toggle.textContent = isOpen ? '×' : '☰';
+
+                });
+
+            }
+
+        });
+    </script>
+
+</body>
+</html>

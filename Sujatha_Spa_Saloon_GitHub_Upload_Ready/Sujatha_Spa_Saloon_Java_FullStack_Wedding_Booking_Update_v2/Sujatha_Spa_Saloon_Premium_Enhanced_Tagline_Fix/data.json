@@ -1,0 +1,133 @@
+{
+  "services": {
+    "Threading": [
+      "Eyebrow",
+      "Upper lip",
+      "Lower lip",
+      "Chin",
+      "Forehead",
+      "Sides",
+      "Full face"
+    ],
+    "Normal Waxing": [
+      "Upper lip",
+      "Lower lip",
+      "Chin",
+      "Forehead",
+      "Side locks",
+      "Full face",
+      "Underarms",
+      "Half hands",
+      "Full hands",
+      "Half legs",
+      "Three-quarter legs",
+      "Full legs",
+      "Belly wax"
+    ],
+    "Chocolate Waxing": [
+      "Upper lip",
+      "Lower lip",
+      "Chin",
+      "Forehead",
+      "Side locks",
+      "Full face",
+      "Underarms",
+      "Half hands",
+      "Full hands",
+      "Half legs",
+      "Three-quarter legs",
+      "Full legs",
+      "Belly wax"
+    ],
+    "Haircuts": [
+      "Split ends",
+      "Baby cut",
+      "Straight cut",
+      "U-cut",
+      "Deep U-cut",
+      "V-cut",
+      "Step cut",
+      "Feather cut",
+      "Layer cut",
+      "Step & feather cut",
+      "Step & layer cut",
+      "Feather & layer cut"
+    ],
+    "Hair Colour": [
+      "Colour application",
+      "Black henna",
+      "Red henna"
+    ],
+    "Hair Treatments": [
+      "Hair coating pack",
+      "Hair spa",
+      "Dandruff control",
+      "Hair fall control"
+    ],
+    "Face Cleanups": [
+      "Dust cleanup",
+      "Fruit cleanup",
+      "Chocolate cleanup",
+      "Gold cleanup",
+      "Silver cleanup",
+      "Diamond cleanup",
+      "Pearl cleanup",
+      "De-tan cleanup"
+    ],
+    "Facials": [
+      "Fruit facial",
+      "Chocolate facial",
+      "Papaya facial",
+      "Orange facial",
+      "Skin whitening facial",
+      "De-tan facial",
+      "Pigmentation facial",
+      "De-pigmentation facial",
+      "Pearl facial",
+      "Gold facial",
+      "Silver facial",
+      "Diamond facial"
+    ],
+    "Aroma Facials": [
+      "Gold aroma facial",
+      "Diamond aroma facial"
+    ],
+    "O3+ Facials": [
+      "Gold O3+ facial",
+      "Skin whitening O3+ facial",
+      "Pigmentation O3+ facial"
+    ],
+    "Bleach": [
+      "Normal bleach",
+      "Fruit bleach",
+      "Gold bleach",
+      "Diamond bleach",
+      "Oxi bleach"
+    ],
+    "Hands & Feet": [
+      "Dust cleanup",
+      "Fruit cleanup",
+      "Gold cleanup",
+      "Diamond cleanup",
+      "De-tan cleanup",
+      "Manicure",
+      "Pedicure"
+    ],
+    "Makeup Services": [
+      "Makeup Services"
+    ],
+    "Saree Draping": [
+      "Saree Draping"
+    ]
+  },
+  "gallery": [],
+  "settings": {
+    "name": "Sujatha Spa & Saloon",
+    "whatsapp": "917842288764",
+    "instagram": "https://www.instagram.com/makeup_by_sujatha.poojari/",
+    "maps": "https://www.google.com/search?kgmid=%2Fg%2F11rk32xxcj",
+    "reviewUrl": "",
+    "address": "Bhaskar Reddy Complex, Hindupur Road, Somandepalle, Andhra Pradesh 515122",
+    "rating": ""
+  }
+}

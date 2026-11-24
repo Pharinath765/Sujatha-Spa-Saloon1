@@ -1,0 +1,12 @@
+MULTI-PAGE WEBSITE DEPLOYMENT
+- index.html: Home
+- about.html: About
+- services.html: Services
+- portfolio.html: Our Work / Portfolio
+- reviews.html: Reviews
+- visit.html: Visit Us
+All pages share style.css, config.js, app.js, data.json, and the same Supabase content source.
+The admin dashboard remains admin.html and admin.js.
+Upload the contents of this folder to the Cloudflare Pages production deployment with index.html at the root.
+After deployment, test each navigation link, the admin dashboard, service filters, portfolio filters/See More, WhatsApp, Google Maps, and reviews.
+The separate pages improve navigation and page-specific SEO, but they do not automatically guarantee faster loading; common files are cached and each page contains only its own main section.

@@ -1,0 +1,18 @@
+GITHUB UPLOAD PACKAGE
+====================
+
+1. Extract this ZIP.
+2. Open the extracted folder named:
+   Sujatha_Spa_Salon_Java_FullStack_Wedding_Booking_Update_v2
+3. In GitHub, choose Add file > Upload files.
+4. Drag the CONTENTS of the extracted folder into the upload area.
+   Do not upload this ZIP as one file.
+5. Wait for upload to finish, enter a commit message, then click Commit changes.
+
+Excluded generated/private folders: .git, target, node_modules, dist and IDE caches.
+
+Security:
+- Database credentials are read from DB_USERNAME and DB_PASSWORD environment variables.
+- Admin login requires SALON_ADMIN_EMAIL and SALON_ADMIN_PASSWORD environment variables.
+- Do not commit real credentials or .env files.
+- This package was cleaned for source upload; it has not been compiled or live-tested here.

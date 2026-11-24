@@ -1,0 +1,14 @@
+PERFORMANCE OPTIMIZATION UPDATE
+
+Changes made:
+- Replaced the 1.45 MB, 1254x1254 PNG logo with a 512x512 transparent WebP logo and updated site references and social metadata.
+- Converted the About page artist portrait to WebP and updated its reference.
+- Rebuilt and compressed favicon/app icon PNGs and regenerated the ICO.
+- Corrected the Google Fonts preconnect URL so the browser can establish the connection correctly.
+- Added browser cache headers for static images, fonts/assets, CSS and JavaScript. HTML, app.js, data.json and config.js retain revalidation/no-cache rules to avoid stale admin-managed content or configuration.
+- Kept Supabase configuration, admin dashboard, admin-managed services, portfolio records, lightbox behavior and page content intact.
+
+Important:
+- This is file-level optimization; no live Lighthouse/PageSpeed score is claimed.
+- Portfolio photos stored in Supabase are not rewritten by this ZIP. For best results, upload compressed WebP portfolio photos through the admin dashboard when adding new images.
+- After deployment, test the customer pages and admin dashboard, then run https://pagespeed.web.dev/ for mobile and desktop.
