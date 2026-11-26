@@ -11,9 +11,9 @@ jobs:
     timeout-minutes: 3
 
     steps:
-      - name: Ping Sujatha Spa and Saloon
+      - name: Ping Health Check
         run: |
-          echo "Pinging Render..."
-          curl -L --retry 2 --retry-delay 10 --max-time 120 \
-          https://sujatha-spa-saloon-apk.onrender.com/
-          echo "Ping completed."
+          echo "Checking Render health..."
+          curl -f --retry 2 --retry-delay 10 --max-time 120 \
+          https://sujatha-spa-saloon-apk.onrender.com/actuator/health
+          echo "Health check completed."
