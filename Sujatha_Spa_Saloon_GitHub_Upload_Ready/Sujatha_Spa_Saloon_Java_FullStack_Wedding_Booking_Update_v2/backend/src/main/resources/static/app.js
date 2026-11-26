@@ -186,7 +186,8 @@ async function countWebsiteVisit() {
   const output = $('#siteVisitCount');
   if (!output) return;
   try {
-    const response = await fetch('/api/visits/increment', {method:'POST',cache:'no-store'});
+    // const response = await fetch('/api/visits/increment', {method:'POST',cache:'no-store'});
+    const response = await fetch(window.API_BASE_URL + '/api/visits/increment', {method:'POST',cache:'no-store'});
     if (!response.ok) throw new Error('Visitor counter request failed');
     const result = await response.json();
     output.textContent = new Intl.NumberFormat().format(result.total);
