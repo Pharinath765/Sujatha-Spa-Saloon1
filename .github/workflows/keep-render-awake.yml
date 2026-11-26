@@ -1,0 +1,19 @@
+name: Keep Render Awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  keep-awake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - name: Ping Sujatha Spa and Saloon
+        run: |
+          echo "Pinging Render..."
+          curl -L --retry 2 --retry-delay 10 --max-time 120 \
+          https://sujatha-spa-saloon-apk.onrender.com/
+          echo "Ping completed."
