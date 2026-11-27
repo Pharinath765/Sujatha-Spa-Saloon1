@@ -30,16 +30,28 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of("https://sujatha-spa-saloon.netlify.app")
-        );
+        // Allowed customer website domains
+        configuration.setAllowedOrigins(List.of(
+                "https://sujathaspandsaloon.in",
+                "https://www.sujathaspandsaloon.in",
+                "https://sujatha-spa-saloon.netlify.app"
+            
+        ));
 
-        configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
-        );
+        // Allowed API request methods
+        configuration.setAllowedMethods(List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "OPTIONS",
+                "PATCH"
+        ));
 
+        // Allowed request headers
         configuration.setAllowedHeaders(List.of("*"));
 
+        // Required for admin session cookies
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
