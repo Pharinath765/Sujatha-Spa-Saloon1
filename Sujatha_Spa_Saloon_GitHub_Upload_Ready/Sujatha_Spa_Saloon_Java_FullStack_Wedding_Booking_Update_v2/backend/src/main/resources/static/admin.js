@@ -1,4 +1,3 @@
-
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let token='',content={},bookings=[];
 
@@ -421,15 +420,13 @@ function drawSections(){
   rename.className='admin-btn secondary';
   rename.textContent='Rename';
 
-  rename.onclick=async()=>{
-   const next=prompt('Rename this portfolio section:',name)?.trim();
+  rename.onclick=()=>{
+   const next=prompt('Enter the new section name:',name)?.trim();
 
    if(!next||next===name)return;
 
-   if(sections().some((x,j)=>j!==i&&x.toLowerCase()===next.toLowerCase()))
+   if(sections().includes(next))
     return status('That section already exists.');
-
-   const before=clone(content);
 
    content.portfolioSections[i]=next;
 
@@ -438,273 +435,141 @@ function drawSections(){
      g.section=next;
    });
 
-   try{
-    await saveContent(['gallery','portfolioSections']);
-
-    drawSections();
-    drawGallery();
-
-   }catch(e){
-    content=before;
-    status(e.message);
-   }
+   drawSections();
+   drawGallery();
   };
 
   const remove=document.createElement('button');
-  remove.className='admin-btn secondary';
-  remove.textContent='Remove section';
+  remove.className='admin-btn danger';
+  remove.textContent='Remove';
 
-  remove.onclick=async()=>{
-   if(!confirm('Remove this section? Existing portfolio images will remain and become Uncategorised.'))
+  remove.onclick=()=>{
+   if(!confirm('Remove this section? Photos in this section will also be removed.'))
     return;
 
-   const before=clone(content);
-
    content.portfolioSections.splice(i,1);
+   content.gallery=content.gallery.filter(g=>g.section!==name);
 
-   content.gallery.forEach(g=>{
-    if(g.section===name)
-     delete g.section;
-   });
-
-   try{
-    await saveContent(['gallery','portfolioSections']);
-
-    drawSections();
-    drawGallery();
-
-   }catch(e){
-    content=before;
-    status(e.message);
-   }
+   drawSections();
+   drawGallery();
   };
 
   row.append(rename,remove);
   list.append(row);
  });
-
- const sel=$('#photoSection');
- const old=sel.value;
-
- sel.replaceChildren();
-
- const blank=document.createElement('option');
- blank.value='';
- blank.textContent='Choose a section';
- sel.append(blank);
-
- sections().forEach(n=>{
-  const o=document.createElement('option');
-  o.value=n;
-  o.textContent=n;
-  sel.append(o);
- });
-
- if(sections().includes(old))
-  sel.value=old;
 }
 
-$('#addPortfolioSection').onclick=async()=>{
- const name=$('#newPortfolioSection').value.trim();
+$('#addPortfolioSection').onclick=()=>{
+ const name=prompt('Enter a new portfolio section name:')?.trim();
 
- if(!name)
-  return status('Enter a section name.');
+ if(!name)return;
 
- if(sections().some(s=>s.toLowerCase()===name.toLowerCase()))
+ if(sections().includes(name))
   return status('That section already exists.');
-
- const before=clone(content);
 
  content.portfolioSections.push(name);
 
+ drawSections();
+ drawGallery();
+};
+
+$('#savePortfolioSections').onclick=async()=>{
  try{
-  await saveContent(['gallery','portfolioSections']);
-
-  $('#newPortfolioSection').value='';
-
-  drawSections();
-
+  await saveContent(['portfolioSections','gallery']);
  }catch(e){
-  content=before;
   status(e.message);
  }
 };
 
-function makeButton(text,fn,cls='admin-btn secondary'){
- const b=document.createElement('button');
-
- b.type='button';
- b.className=cls;
- b.textContent=text;
- b.onclick=fn;
-
- return b;
-}
-
 function drawGallery(){
- const list=$('#galleryItems');
- list.replaceChildren();
+ const host=$('#galleryList');
+ host.replaceChildren();
 
- (content.gallery||[]).forEach((g,i)=>{
+ content.gallery.forEach((photo,i)=>{
   const row=document.createElement('div');
   row.className='gallery-admin-item';
 
-  const summary=document.createElement('div');
-  summary.className='gallery-admin-summary';
+  const image=document.createElement('img');
+  image.src=photo.url;
+  image.alt=photo.title||'Portfolio image';
+
+  const info=document.createElement('div');
+  info.className='gallery-admin-info';
 
   const title=document.createElement('strong');
-  title.textContent=(i+1)+'. '+(g.title||'Untitled')+' — '+(g.section||'Uncategorised');
+  title.textContent=photo.title||'Untitled';
 
-  const edit=makeButton('Edit details',()=>editor.hidden=!editor.hidden);
+  const section=document.createElement('small');
+  section.textContent=photo.section||'Uncategorized';
 
-  const remove=makeButton('Remove listing',async()=>{
-   if(!confirm('Remove this image from the website gallery? The stored image file will not be deleted.'))
-    return;
+  info.append(title,section);
 
-   const before=clone(content);
+  const actions=document.createElement('div');
+  actions.className='admin-actions';
+
+  const edit=document.createElement('button');
+  edit.className='admin-btn secondary';
+  edit.textContent='Edit';
+
+  edit.onclick=()=>{
+   const nextTitle=prompt('Photo title:',photo.title||'');
+   if(nextTitle===null)return;
+
+   const nextSection=prompt('Section:',photo.section||'');
+   if(nextSection===null)return;
+
+   photo.title=nextTitle.trim();
+   photo.section=nextSection.trim();
+
+   if(photo.section&&!sections().includes(photo.section))
+    content.portfolioSections.push(photo.section);
+
+   drawSections();
+   drawGallery();
+  };
+
+  const del=document.createElement('button');
+  del.className='admin-btn danger';
+  del.textContent='Remove';
+
+  del.onclick=()=>{
+   if(!confirm('Remove this portfolio photo?'))return;
 
    content.gallery.splice(i,1);
+   drawGallery();
+  };
 
-   try{
-    await saveContent(['gallery','portfolioSections']);
-
-    drawGallery();
-    updateCounts();
-
-   }catch(e){
-    content=before;
-    status(e.message);
-   }
-  },'admin-btn danger');
-
-  summary.append(title,edit,remove);
-  row.append(summary);
-
-  const editor=document.createElement('div');
-  editor.className='gallery-item-editor';
-  editor.hidden=true;
-
-  function field(labelText,value,type='text'){
-   const wrap=document.createElement('div');
-   wrap.className='admin-field';
-
-   const lab=document.createElement('label');
-   lab.textContent=labelText;
-
-   const inp=document.createElement('input');
-   inp.type=type;
-   inp.value=value||'';
-
-   wrap.append(lab,inp);
-   editor.append(wrap);
-
-   return inp;
-  }
-
-  const titleInput=field('Photo title',g.title);
-  const urlInput=field('Image or video URL',g.url,'url');
-
-  const sectionWrap=document.createElement('div');
-  sectionWrap.className='admin-field';
-
-  const sectionLabel=document.createElement('label');
-  sectionLabel.textContent='Portfolio section';
-
-  const sectionInput=document.createElement('select');
-  sectionInput.className='service-edit-input';
-
-  [['','Uncategorised'],...sections().map(x=>[x,x])].forEach(([v,t])=>{
-   const o=document.createElement('option');
-   o.value=v;
-   o.textContent=t;
-   sectionInput.append(o);
-  });
-
-  if(g.section&&!sections().includes(g.section)){
-   const o=document.createElement('option');
-   o.value=g.section;
-   o.textContent=g.section+' (existing)';
-   sectionInput.append(o);
-  }
-
-  sectionInput.value=g.section||'';
-
-  sectionWrap.append(sectionLabel,sectionInput);
-  editor.append(sectionWrap);
-
-  const typeWrap=document.createElement('div');
-  typeWrap.className='admin-field';
-
-  const typeLabel=document.createElement('label');
-  typeLabel.textContent='Media type';
-
-  const typeInput=document.createElement('select');
-  typeInput.className='service-edit-input';
-
-  [['image','Image'],['video','Video']].forEach(([v,t])=>{
-   const o=document.createElement('option');
-   o.value=v;
-   o.textContent=t;
-   typeInput.append(o);
-  });
-
-  typeInput.value=g.type==='video'?'video':'image';
-
-  typeWrap.append(typeLabel,typeInput);
-  editor.append(typeWrap);
-
-  editor.append(makeButton('Save details',async()=>{
-   if(!/^https:\/\//i.test(urlInput.value.trim()))
-    return status('Please enter a valid HTTPS media URL.');
-
-   const before=clone(content);
-
-   content.gallery[i]={
-    ...content.gallery[i],
-    title:titleInput.value.trim(),
-    url:urlInput.value.trim(),
-    section:sectionInput.value,
-    type:typeInput.value
-   };
-
-   try{
-    await saveContent(['gallery','portfolioSections']);
-
-    drawGallery();
-
-   }catch(e){
-    content=before;
-    status(e.message);
-   }
-  },'admin-btn'));
-
-  editor.append(makeButton('Cancel',()=>editor.hidden=true));
-
-  row.append(editor);
-  list.append(row);
+  actions.append(edit,del);
+  row.append(image,info,actions);
+  host.append(row);
  });
-
- updateCounts();
 }
 
-$('#addPhoto').onclick=async()=>{
+$('#addPhoto').onclick=()=>{
+ const title=$('#photoTitle').value.trim();
  const url=$('#photoUrl').value.trim();
- const section=$('#photoSection').value;
+ const section=$('#photoSection').value.trim();
 
- if(!/^https:\/\//i.test(url))
-  return status('Please paste a valid HTTPS image/video URL.');
+ if(!title||!url||!section)
+  return status('Enter the photo title, image URL and section.');
 
- if(!section)
-  return status('Please create and choose a portfolio section.');
+ if(!/^https?:\/\//i.test(url))
+  return status('Enter a valid image URL.');
 
+ if(!sections().includes(section))
+  content.portfolioSections.push(section);
+
+ content.gallery.push({title,url,section});
+
+ $('#photoTitle').value='';
+ $('#photoUrl').value='';
+
+ drawSections();
+ drawGallery();
+};
+
+$('#saveGallery').onclick=async()=>{
  const before=clone(content);
-
- content.gallery.push({
-  title:$('#photoTitle').value.trim(),
-  url,
-  type:$('#photoType').value,
-  section
- });
 
  try{
   await saveContent(['gallery','portfolioSections']);
@@ -1000,9 +865,25 @@ function drawBookings(){
 
  host.replaceChildren();
 
- const sorted=[...bookings].sort((a,b)=>
-  new Date(b.created_at||0)-new Date(a.created_at||0)
- );
+ // Apply the selected status filter before rendering the booking cards.
+ const selectedFilter=String($('#bookingFilter')?.value||'all').trim().toLowerCase();
+
+ const sorted=[...bookings]
+  .filter(b=>{
+   const bookingStatus=String(b.status||'pending').trim().toLowerCase();
+   return selectedFilter==='all'||bookingStatus===selectedFilter;
+  })
+  .sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+
+ if(sorted.length===0){
+  const empty=document.createElement('p');
+  empty.className='admin-muted';
+  empty.textContent=selectedFilter==='all'
+   ?'No makeup bookings found.'
+   :'No '+selectedFilter+' bookings found.';
+  host.append(empty);
+  return;
+ }
 
  sorted.forEach(b=>{
   const card=document.createElement('article');
@@ -1075,6 +956,9 @@ async function updateBooking(booking,newStatus){
   status(e.message);
  }
 }
+
+// Re-render the list whenever the admin changes Pending / Approved / Rejected.
+$('#bookingFilter')?.addEventListener('change',drawBookings);
 
 $('#refreshBookings').onclick=loadBookings;
 
