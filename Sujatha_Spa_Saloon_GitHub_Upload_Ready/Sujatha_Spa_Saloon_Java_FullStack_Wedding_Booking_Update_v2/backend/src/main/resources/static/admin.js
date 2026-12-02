@@ -47,6 +47,37 @@ async function api(path,opts={}){
  return data;
 }
 
+// WhatsApp phone number normalization
+function normalizeWhatsAppNumber(phoneNumber){
+ let digits=String(phoneNumber??'').replace(/\D/g,'');
+
+ if(digits.startsWith('00'))
+  digits=digits.slice(2);
+
+ if(digits.length===11&&digits.startsWith('0'))
+  digits=digits.slice(1);
+
+ if(digits.length===10)
+  digits='91'+digits;
+
+ if(digits.length<8||digits.length>15)
+  return '';
+
+ return digits;
+}
+
+function openWhatsAppMessage(phoneNumber,message){
+ const digits=normalizeWhatsAppNumber(phoneNumber);
+
+ if(!digits){
+  alert('This phone number is not valid for WhatsApp. Please check the customer number.');
+  return;
+ }
+
+ const url='https://wa.me/'+digits+'?text='+encodeURIComponent(message);
+ window.open(url,'_blank','noopener');
+}
+
 function status(s){
  $('#status').textContent=s;
 }
@@ -851,232 +882,206 @@ function drawCalendar(){
    (dayEvents.length?' booked':'')+
    (selectedCalendarDate===key?' selected':'');
 
-  btn.setAttribute('aria-label',localDateLabel(key)+
-   (dayEvents.length?', '+dayEvents.length+' appointment event(s)':''));
-
   const number=document.createElement('span');
+  number.className='calendar-day-number';
   number.textContent=day;
+
   btn.append(number);
 
   if(dayEvents.length){
    const count=document.createElement('span');
-   count.className='calendar-count';
-   count.textContent=dayEvents.length+' '+(dayEvents.length===1?'event':'events');
+   count.className='calendar-event-count';
+   count.textContent=dayEvents.length+' booking'+(dayEvents.length===1?'':'s');
    btn.append(count);
   }
 
   btn.onclick=()=>{
    selectedCalendarDate=key;
    drawCalendar();
-   drawCalendarDayDetails(key,byDate[key]||[]);
+   drawCalendarDetails(key);
   };
 
   grid.append(btn);
  }
 
- if(selectedCalendarDate&&selectedCalendarDate.slice(0,7)===year+'-'+String(month+1).padStart(2,'0')){
-  drawCalendarDayDetails(selectedCalendarDate,byDate[selectedCalendarDate]||[]);
-
- }else if(!selectedCalendarDate){
-  $('#calendarDayDetails').innerHTML='<p class="admin-muted">Select a date to view its appointments.</p>';
-
- }else{
-  $('#calendarDayDetails').innerHTML='<p class="admin-muted">Select a date in this month to view its appointments.</p>';
- }
+ drawCalendarDetails(selectedCalendarDate||new Date().toISOString().slice(0,10));
 }
 
-function drawCalendarDayDetails(date,dayEvents){
- const panel=$('#calendarDayDetails');
+function drawCalendarDetails(date){
+ const host=$('#calendarDetails');
 
- if(!panel)return;
+ if(!host)return;
 
- panel.replaceChildren();
+ host.replaceChildren();
+
+ if(!date){
+  host.textContent='Select a date to view bookings.';
+  return;
+ }
+
+ const events=calendarEvents().filter(e=>e.date===date);
 
  const heading=document.createElement('h3');
  heading.textContent=localDateLabel(date);
- panel.append(heading);
+ host.append(heading);
 
- if(!dayEvents.length){
-  const p=document.createElement('p');
-  p.className='admin-muted';
-  p.textContent='No makeup appointments are scheduled for this date.';
-  panel.append(p);
+ if(!events.length){
+  const empty=document.createElement('p');
+  empty.textContent='No bookings for this date.';
+  host.append(empty);
   return;
  }
 
- const intro=document.createElement('p');
- intro.className='admin-muted';
- intro.textContent=dayEvents.length+' appointment event(s) on this date.';
- panel.append(intro);
-
- dayEvents.forEach(ev=>{
+ events.forEach(ev=>{
   const b=ev.booking;
 
   const card=document.createElement('article');
-  card.className='calendar-appointment';
+  card.className='calendar-booking-card';
 
-  const title=document.createElement('h3');
-  title.textContent=b.customer_name+' — '+ev.label;
+  const name=document.createElement('strong');
+  name.textContent=b.customer_name||'Customer';
 
-  const badge=document.createElement('span');
-  badge.className='booking-status '+String(b.status||'pending');
-  badge.textContent=b.status||'pending';
+  const details=document.createElement('p');
+  details.textContent=ev.label+' · '+(ev.time||'Time not specified');
 
-  title.append(badge);
-  card.append(title);
+  const phone=document.createElement('p');
+  phone.textContent='Phone: '+(b.phone||'Not provided');
 
-  const lines=[
-   ['Booking ID',b.booking_id],
-   ['Phone',b.phone],
-   ['Makeup type',b.makeup_type],
-   ['Event',ev.label],
-   ['Time',ev.time],
-   ['Venue',ev.venue],
-   ['Additional requirements',b.additional_requirements||'None provided']
-  ];
+  const venue=document.createElement('p');
+  venue.textContent='Venue: '+(ev.venue||'Not provided');
 
-  lines.forEach(([label,value])=>{
-   const p=document.createElement('p');
-   const strong=document.createElement('strong');
+  const message='Hello '+b.customer_name+', regarding your '+ev.label+' appointment for '+b.makeup_type+' on '+date+' at '+ev.time+'.';
 
-   strong.textContent=label+': ';
-
-   p.append(strong,document.createTextNode(value||'Not provided'));
-   card.append(p);
+  const whatsapp=makeButton('WhatsApp message',()=>{
+   openWhatsAppMessage(b.phone,message);
   });
 
-  const actions=document.createElement('div');
-  actions.className='admin-actions';
-
-  const wa=makeButton('WhatsApp customer',()=>{
-   const digits=String(b.phone||'').replace(/\D/g,'');
-
-   const msg='Hello '+b.customer_name+', regarding your '+ev.label+' appointment for '+b.makeup_type+' on '+date+' at '+ev.time+'.';
-
-   window.open('https://wa.me/'+digits+'?text='+encodeURIComponent(msg),'_blank','noopener');
-  });
-
-  actions.append(wa);
-  card.append(actions);
-  panel.append(card);
+  card.append(name,details,phone,venue,whatsapp);
+  host.append(card);
  });
 }
 
-$('#calendarPrev').addEventListener('click',()=>{
- calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);
- selectedCalendarDate='';
+$('#calendarPrev').onclick=()=>{
+ calendarMonth.setMonth(calendarMonth.getMonth()-1);
  drawCalendar();
-});
+};
 
-$('#calendarNext').addEventListener('click',()=>{
- calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);
- selectedCalendarDate='';
+$('#calendarNext').onclick=()=>{
+ calendarMonth.setMonth(calendarMonth.getMonth()+1);
  drawCalendar();
-});
+};
+
+$('#calendarToday').onclick=()=>{
+ calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+ selectedCalendarDate=new Date().toISOString().slice(0,10);
+ drawCalendar();
+};
 
 async function loadBookings(){
- const list=$('#bookingList');
- list.textContent='Loading booking requests…';
-
  try{
-  bookings=await api('/rest/v1/makeup_bookings?select=*&order=created_at.desc');
+  bookings=await api('/rest/v1/makeup_bookings?select=*');
+
+  if(!Array.isArray(bookings))
+   bookings=[];
+
   drawBookings();
+  updateCounts();
+  drawCalendar();
 
  }catch(e){
-  bookings=[];
-  list.textContent='Booking records could not be loaded. Check the MySQL database and server. Details: '+e.message;
+  status(e.message);
  }
-
- updateCounts();
- drawCalendar();
 }
 
 function drawBookings(){
- const list=$('#bookingList');
- list.replaceChildren();
+ const host=$('#bookingList');
 
- const filter=$('#bookingFilter').value;
+ if(!host)return;
 
- const filtered=bookings.filter(b=>filter==='all'||b.status===filter);
+ host.replaceChildren();
 
- if(!filtered.length){
-  list.textContent='No bookings in this view.';
-  return;
- }
+ const sorted=[...bookings].sort((a,b)=>
+  new Date(b.created_at||0)-new Date(a.created_at||0)
+ );
 
- filtered.forEach(b=>{
+ sorted.forEach(b=>{
   const card=document.createElement('article');
-  card.className='booking-admin-row';
+  card.className='booking-card';
 
-  const name=document.createElement('div');
-  name.className='booking-admin-head';
+  const head=document.createElement('div');
+  head.className='booking-card-head';
 
-  name.innerHTML=
-   '<div><strong>'+esc(b.customer_name)+'</strong><p class="admin-muted">'+esc(b.booking_id)+' · '+esc(b.makeup_type)+'</p></div>'+
-   '<span class="booking-status '+esc(b.status)+'">'+esc(b.status)+'</span>';
+  const title=document.createElement('strong');
+  title.textContent=(b.customer_name||'Customer')+' — '+(b.makeup_type||'Makeup');
 
-  card.append(name);
+  const statusBadge=document.createElement('span');
+  statusBadge.className='booking-status '+String(b.status||'pending').toLowerCase();
+  statusBadge.textContent=b.status||'pending';
+
+  head.append(title,statusBadge);
 
   const details=document.createElement('div');
+  details.className='booking-card-details';
 
   details.innerHTML=
+   '<p><strong>Booking ID:</strong> '+esc(b.booking_id)+'</p>'+
    '<p><strong>Phone:</strong> '+esc(b.phone)+'</p>'+
-   eventDescription(b)+
-   '<p><strong>Additional requirements:</strong> '+esc(b.additional_requirements||'None provided')+'</p>'+
-   '<p class="admin-muted">Received: '+new Date(b.created_at).toLocaleString()+'</p>';
-
-  card.append(details);
+   '<p><strong>Email:</strong> '+esc(b.email)+'</p>'+
+   '<p><strong>Event details:</strong></p>'+
+   eventDescription(b);
 
   const actions=document.createElement('div');
   actions.className='admin-actions';
 
-  if(b.status!=='approved')
-   actions.append(makeButton('Approve',()=>updateBooking(b,'approved'),'admin-btn'));
-
-  if(b.status!=='rejected')
-   actions.append(makeButton('Reject',()=>updateBooking(b,'rejected'),'admin-btn danger'));
-
-  const digits=String(b.phone||'').replace(/\D/g,'');
+  if(b.status==='pending'){
+   actions.append(
+    makeButton('Approve',()=>updateBooking(b,'approved'),'admin-btn'),
+    makeButton('Reject',()=>updateBooking(b,'rejected'),'admin-btn danger')
+   );
+  }
 
   const msg='Hello '+b.customer_name+', your '+b.makeup_type+' request ('+b.booking_id+') has been '+b.status+'. Please contact Sujatha Spa & Saloon if you have any questions.';
 
   const wa=makeButton('WhatsApp message',()=>{
-   window.open('https://wa.me/'+digits+'?text='+encodeURIComponent(msg),'_blank','noopener');
+   openWhatsAppMessage(b.phone,msg);
   });
 
   actions.append(wa);
-  card.append(actions);
-  list.append(card);
+
+  card.append(head,details,actions);
+  host.append(card);
  });
 }
 
-async function updateBooking(b,next){
- if(!confirm('Change '+b.booking_id+' to '+next+'?'))
+async function updateBooking(booking,newStatus){
+ if(!confirm('Are you sure you want to '+newStatus+' this booking?'))
   return;
 
  try{
-  const changed=await api('/rest/v1/makeup_bookings?booking_id=eq.'+encodeURIComponent(b.booking_id),{
+  await api('/rest/v1/makeup_bookings?booking_id=eq.'+encodeURIComponent(booking.booking_id),{
    method:'PATCH',
-   headers:{Prefer:'return=representation'},
-   body:JSON.stringify({
-    status:next,
-    updated_at:new Date().toISOString()
-   })
+   body:JSON.stringify({status:newStatus})
   });
 
-  if(!Array.isArray(changed)||changed.length!==1)
-   throw Error('No booking was updated. Check admin permissions.');
+  booking.status=newStatus;
 
-  status('Booking '+b.booking_id+' updated to '+next+'.');
+  drawBookings();
+  updateCounts();
+  drawCalendar();
 
-  await loadBookings();
+  status('Booking '+newStatus+' successfully.');
 
  }catch(e){
-  status('Could not update booking: '+e.message);
+  status(e.message);
  }
 }
 
 $('#refreshBookings').onclick=loadBookings;
-$('#bookingFilter').onchange=drawBookings;
 
-api('/auth/v1/user').then(()=>enter()).catch(()=>{});
+(async()=>{
+ try{
+  await enter();
+ }catch(e){
+  // The user may not be logged in yet.
+ }
+})();
