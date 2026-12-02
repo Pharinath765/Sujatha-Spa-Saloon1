@@ -1,7 +1,11 @@
+
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
 let token='',content={},bookings=[];
 
 const API_BASE=(window.API_BASE_URL||'').replace(/\/+$/,'');
+
+/* ---------------- API HANDLER ---------------- */
 
 async function api(path,opts={}){
  const method=(opts.method||'GET').toUpperCase();
@@ -38,7 +42,10 @@ async function api(path,opts={}){
 
  try{
   data=raw?JSON.parse(raw):{};
- }catch{}
+ }catch{
+  if(raw)
+   throw Error('The server returned an invalid response.');
+ }
 
  if(!r.ok)
   throw Error(data.message||data.error||('Request failed ('+r.status+')'));
@@ -46,7 +53,55 @@ async function api(path,opts={}){
  return data;
 }
 
-// WhatsApp phone number normalization
+/* ---------------- RESPONSE NORMALIZATION ---------------- */
+
+function unwrapContent(data){
+ if(!data)return {};
+
+ // Handle a direct content object.
+ if(data.content&&typeof data.content==='object')
+  return data.content;
+
+ // Handle an array response.
+ if(Array.isArray(data)){
+  if(data.length&&data[0]?.content)
+   return data[0].content;
+
+  return {};
+ }
+
+ // Handle a nested data response.
+ if(data.data&&typeof data.data==='object'){
+  if(data.data.content&&typeof data.data.content==='object')
+   return data.data.content;
+
+  return data.data;
+ }
+
+ return data;
+}
+
+function unwrapBookings(data){
+ if(Array.isArray(data))
+  return data;
+
+ if(data&&Array.isArray(data.bookings))
+  return data.bookings;
+
+ if(data&&Array.isArray(data.data))
+  return data.data;
+
+ if(data&&data.data&&Array.isArray(data.data.bookings))
+  return data.data.bookings;
+
+ if(data&&Array.isArray(data.content))
+  return data.content;
+
+ return null;
+}
+
+/* ---------------- WHATSAPP ---------------- */
+
 function normalizeWhatsAppNumber(phoneNumber){
  let digits=String(phoneNumber??'').replace(/\D/g,'');
 
@@ -77,8 +132,24 @@ function openWhatsAppMessage(phoneNumber,message){
  window.open(url,'_blank','noopener');
 }
 
+/* ---------------- COMMON HELPERS ---------------- */
+
 function status(s){
- $('#status').textContent=s;
+ const element=$('#status');
+
+ if(element)
+  element.textContent=s;
+}
+
+function makeButton(label,onClick,className='admin-btn'){
+ const button=document.createElement('button');
+
+ button.type='button';
+ button.className=className;
+ button.textContent=label;
+ button.addEventListener('click',onClick);
+
+ return button;
 }
 
 function clone(v){
@@ -86,7 +157,7 @@ function clone(v){
 }
 
 function normalize(){
- if(!content.services||typeof content.services!=='object')
+ if(!content.services||typeof content.services!=='object'||Array.isArray(content.services))
   content.services={};
 
  if(!Array.isArray(content.gallery))
@@ -95,12 +166,14 @@ function normalize(){
  if(!Array.isArray(content.portfolioSections))
   content.portfolioSections=[...new Set(content.gallery.map(g=>g.section).filter(Boolean))];
 
- if(!content.settings)
+ if(!content.settings||typeof content.settings!=='object')
   content.settings={};
 
  if(!Array.isArray(content.disabledServices))
   content.disabledServices=[];
 }
+
+/* ---------------- SAVE CONTENT ---------------- */
 
 async function saveContent(keys){
  const patch={};
@@ -117,16 +190,20 @@ async function saveContent(keys){
  status('Saved successfully. Refresh the customer website to see the update.');
 }
 
+/* ---------------- ADMIN LOGIN ---------------- */
+
 async function enter(){
  await api('/auth/v1/user');
 
- content=await api('/rest/v1/site_content?id=eq.main&select=content');
+ const response=await api('/rest/v1/site_content?id=eq.main&select=content');
+
+ content=unwrapContent(response);
 
  normalize();
 
- $('#login').hidden=true;
- $('#dashboard').hidden=false;
- $('#signOut').hidden=false;
+ if($('#login'))$('#login').hidden=true;
+ if($('#dashboard'))$('#dashboard').hidden=false;
+ if($('#signOut'))$('#signOut').hidden=false;
 
  const s=content.settings;
 
@@ -136,8 +213,12 @@ async function enter(){
   ['mapsUrl','maps'],
   ['reviewUrl','reviewUrl'],
   ['addressField','address']
- ])
-  $('#'+id).value=s[k]||'';
+ ]){
+  const element=$('#'+id);
+
+  if(element)
+   element.value=s[k]||'';
+ }
 
  drawServices();
  drawSections();
@@ -151,14 +232,24 @@ function showView(name){
  if(name==='calendar')
   drawCalendar();
 
- $$('.admin-view').forEach(v=>v.hidden=v.id!=='view-'+name);
+ $$('.admin-view').forEach(v=>{
+  v.hidden=v.id!=='view-'+name;
+ });
 
- $$('.admin-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+ $$('.admin-nav button').forEach(b=>{
+  b.classList.toggle('active',b.dataset.view===name);
+ });
 }
 
-$$('.admin-nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+$$('.admin-nav button').forEach(b=>{
+ b.addEventListener('click',()=>showView(b.dataset.view));
+});
 
-$$('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
+$$('[data-go]').forEach(b=>{
+ b.addEventListener('click',()=>showView(b.dataset.go));
+});
+
+/* ---------------- SIGN IN ---------------- */
 
 $('#signIn').onclick=async()=>{
  $('#loginMessage').textContent='';
@@ -174,10 +265,15 @@ $('#signIn').onclick=async()=>{
    })
   });
 
-  const d=await r.json();
+  const raw=await r.text();
+  let d={};
+
+  try{
+   d=raw?JSON.parse(raw):{};
+  }catch{}
 
   if(!r.ok)
-   throw Error(d.message||'Login failed');
+   throw Error(d.message||d.error||'Login failed');
 
   await enter();
 
@@ -185,6 +281,8 @@ $('#signIn').onclick=async()=>{
   $('#loginMessage').textContent=e.message;
  }
 };
+
+/* ---------------- SIGN OUT ---------------- */
 
 $('#signOut').onclick=async()=>{
  try{
@@ -197,6 +295,8 @@ $('#signOut').onclick=async()=>{
  }
 };
 
+/* ---------------- SETTINGS ---------------- */
+
 $('#saveSettings').onclick=async()=>{
  try{
   const s=content.settings||{};
@@ -207,8 +307,12 @@ $('#saveSettings').onclick=async()=>{
    ['mapsUrl','maps'],
    ['reviewUrl','reviewUrl'],
    ['addressField','address']
-  ])
-   s[k]=$('#'+id).value.trim();
+  ]){
+   const element=$('#'+id);
+
+   if(element)
+    s[k]=element.value.trim();
+  }
 
   content.settings=s;
 
@@ -219,8 +323,13 @@ $('#saveSettings').onclick=async()=>{
  }
 };
 
+/* ---------------- SERVICES ---------------- */
+
 function drawServices(){
  const host=$('#serviceEditor');
+
+ if(!host)return;
+
  host.replaceChildren();
 
  Object.entries(content.services).forEach(([category,items])=>{
@@ -251,7 +360,6 @@ function drawServices(){
    const entries=content.services[category];
 
    delete content.services[category];
-
    content.services[next]=entries;
 
    content.disabledServices=content.disabledServices.map(x=>
@@ -272,7 +380,6 @@ function drawServices(){
     return;
 
    delete content.services[category];
-
    drawServices();
   };
 
@@ -361,7 +468,6 @@ function drawServices(){
     return status('That service is already listed.');
 
    content.services[category].push(value);
-
    drawServices();
   };
 
@@ -380,7 +486,6 @@ $('#addCategory').onclick=()=>{
   return status('That category already exists.');
 
  content.services[name]=[];
-
  drawServices();
 };
 
@@ -400,12 +505,17 @@ $('#saveServices').onclick=async()=>{
  }
 };
 
+/* ---------------- PORTFOLIO SECTIONS ---------------- */
+
 function sections(){
  return content.portfolioSections;
 }
 
 function drawSections(){
  const list=$('#portfolioSectionList');
+
+ if(!list)return;
+
  list.replaceChildren();
 
  sections().forEach((name,i)=>{
@@ -481,8 +591,13 @@ $('#savePortfolioSections').onclick=async()=>{
  }
 };
 
+/* ---------------- GALLERY ---------------- */
+
 function drawGallery(){
  const host=$('#galleryList');
+
+ if(!host)return;
+
  host.replaceChildren();
 
  content.gallery.forEach((photo,i)=>{
@@ -513,9 +628,11 @@ function drawGallery(){
 
   edit.onclick=()=>{
    const nextTitle=prompt('Photo title:',photo.title||'');
+
    if(nextTitle===null)return;
 
    const nextSection=prompt('Section:',photo.section||'');
+
    if(nextSection===null)return;
 
    photo.title=nextTitle.trim();
@@ -605,19 +722,32 @@ $('#backupGallery').onclick=()=>{
  status('Gallery listing backup downloaded. This contains image URLs and metadata, not the image files themselves.');
 };
 
+/* ---------------- DASHBOARD COUNTS ---------------- */
+
 function updateCounts(){
- $('#galleryCount').textContent=(content.gallery||[]).length;
- $('#pendingCount').textContent=bookings.filter(b=>b.status==='pending').length;
- $('#approvedCount').textContent=bookings.filter(b=>b.status==='approved').length;
+ const galleryCount=$('#galleryCount');
+ const pendingCount=$('#pendingCount');
+ const approvedCount=$('#approvedCount');
+ const rejectedCount=$('#rejectedCount');
+ const totalCount=$('#totalCount');
 
- const rejected=bookings.filter(b=>b.status==='rejected').length;
+ if(galleryCount)
+  galleryCount.textContent=(content.gallery||[]).length;
 
- if($('#rejectedCount'))
-  $('#rejectedCount').textContent=rejected;
+ if(pendingCount)
+  pendingCount.textContent=bookings.filter(b=>String(b.status||'pending').toLowerCase()==='pending').length;
 
- if($('#totalCount'))
-  $('#totalCount').textContent=bookings.length;
+ if(approvedCount)
+  approvedCount.textContent=bookings.filter(b=>String(b.status||'').toLowerCase()==='approved').length;
+
+ if(rejectedCount)
+  rejectedCount.textContent=bookings.filter(b=>String(b.status||'').toLowerCase()==='rejected').length;
+
+ if(totalCount)
+  totalCount.textContent=bookings.length;
 }
+
+/* ---------------- BOOKING DETAILS ---------------- */
 
 function eventDescription(b){
  const d=b.event_details||{};
@@ -647,6 +777,8 @@ function esc(s){
   "'":'&#39;'
  }[c]));
 }
+
+/* ---------------- CALENDAR ---------------- */
 
 let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let selectedCalendarDate='';
@@ -842,21 +974,48 @@ $('#calendarToday').onclick=()=>{
  drawCalendar();
 };
 
-async function loadBookings(){
- try{
-  bookings=await api('/rest/v1/makeup_bookings?select=*');
+/* ---------------- LOAD BOOKINGS ---------------- */
 
-  if(!Array.isArray(bookings))
-   bookings=[];
+async function loadBookings(){
+ const host=$('#bookingList');
+
+ if(host)
+  host.textContent='Loading bookings...';
+
+ try{
+  const response=await api('/rest/v1/makeup_bookings?select=*');
+
+  const result=unwrapBookings(response);
+
+  if(result===null){
+   console.error('Unexpected bookings API response:',response);
+   throw Error('Unexpected bookings response from server. Please check the API response.');
+  }
+
+  bookings=result;
 
   drawBookings();
   updateCounts();
   drawCalendar();
 
  }catch(e){
+  console.error('Unable to load bookings:',e);
+
+  if(host){
+   host.replaceChildren();
+
+   const error=document.createElement('p');
+   error.className='admin-muted';
+   error.textContent='Unable to load bookings: '+e.message;
+
+   host.append(error);
+  }
+
   status(e.message);
  }
 }
+
+/* ---------------- DRAW BOOKINGS ---------------- */
 
 function drawBookings(){
  const host=$('#bookingList');
@@ -865,7 +1024,6 @@ function drawBookings(){
 
  host.replaceChildren();
 
- // Apply the selected status filter before rendering the booking cards.
  const selectedFilter=String($('#bookingFilter')?.value||'all').trim().toLowerCase();
 
  const sorted=[...bookings]
@@ -878,9 +1036,11 @@ function drawBookings(){
  if(sorted.length===0){
   const empty=document.createElement('p');
   empty.className='admin-muted';
+
   empty.textContent=selectedFilter==='all'
    ?'No makeup bookings found.'
    :'No '+selectedFilter+' bookings found.';
+
   host.append(empty);
   return;
  }
@@ -914,7 +1074,7 @@ function drawBookings(){
   const actions=document.createElement('div');
   actions.className='admin-actions';
 
-  if(b.status==='pending'){
+  if(String(b.status||'pending').toLowerCase()==='pending'){
    actions.append(
     makeButton('Approve',()=>updateBooking(b,'approved'),'admin-btn'),
     makeButton('Reject',()=>updateBooking(b,'rejected'),'admin-btn danger')
@@ -933,6 +1093,8 @@ function drawBookings(){
   host.append(card);
  });
 }
+
+/* ---------------- UPDATE BOOKING STATUS ---------------- */
 
 async function updateBooking(booking,newStatus){
  if(!confirm('Are you sure you want to '+newStatus+' this booking?'))
@@ -957,15 +1119,19 @@ async function updateBooking(booking,newStatus){
  }
 }
 
-// Re-render the list whenever the admin changes Pending / Approved / Rejected.
+/* ---------------- FILTER AND REFRESH ---------------- */
+
 $('#bookingFilter')?.addEventListener('change',drawBookings);
 
 $('#refreshBookings').onclick=loadBookings;
+
+/* ---------------- INITIALIZE ---------------- */
 
 (async()=>{
  try{
   await enter();
  }catch(e){
-  // The user may not be logged in yet.
+  console.error('Admin initialization error:',e);
+  status(e.message);
  }
 })();
