@@ -1,1145 +1,971 @@
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let token='',content={},bookings=[];
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f7f5f6">
-<title>Admin | Sujatha Spa & Saloon</title>
-
-<link rel="stylesheet" href="style.css?v=20261107-fix2">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-<style>
-:root {
-    --rose: #a64e64;
-    --rose-dark: #873c52;
-    --rose-light: #f9edf0;
-    --background: #f7f5f6;
-    --white: #ffffff;
-    --text: #30262a;
-    --muted: #81747a;
-    --border: #eee2e5;
-    --shadow: 0 8px 28px rgba(48,30,38,.055);
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body.admin-body {
-    margin: 0;
-    padding: 0;
-    max-width: none;
-    background: var(--background);
-    color: var(--text);
-    font-family: 'Poppins', sans-serif;
-}
-
-/* HEADER */
-
-.admin-top {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    min-height: 76px;
-    padding: 12px 35px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: white;
-    border-bottom: 1px solid var(--border);
-    box-shadow: 0 3px 15px rgba(0,0,0,.035);
-}
-
-.admin-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    text-decoration: none;
-    color: var(--text);
-}
-
-.admin-brand img {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-    border-radius: 12px;
-}
-
-.admin-brand strong {
-    display: block;
-    font-family: 'Playfair Display', serif;
-    font-size: 19px;
-    letter-spacing: 1px;
-}
-
-.admin-brand small {
-    display: block;
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.admin-top-right {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.admin-top-right a {
-    text-decoration: none;
-}
-
-/* MAIN CONTAINER */
-
-.admin-shell {
-    width: min(100% - 48px, 1480px);
-    max-width: 1480px;
-    margin: auto;
-    padding: 32px 0 50px;
-}
+const API_BASE=(window.API_BASE_URL||'').replace(/\/+$/,'');
 
-/* LOGIN */
+async function api(path,opts={}){
+ const method=(opts.method||'GET').toUpperCase();
+ let url=path,body=opts.body;
 
-.admin-login {
-    max-width: 460px;
-    margin: 7vh auto;
-}
-
-.admin-login .admin-panel {
-    padding: 32px;
-    box-shadow: 0 15px 45px rgba(48,30,38,.08);
-}
+ if(path.startsWith('/auth/v1/user'))
+  url='/api/admin/session';
 
-.admin-login h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 32px;
-}
+ else if(path.startsWith('/rest/v1/site_content'))
+  url='/api/admin/content';
 
-/* DASHBOARD LAYOUT */
+ else if(path.startsWith('/rest/v1/rpc/admin_merge_site_content')){
+  url='/api/admin/content';
+  body=JSON.stringify(JSON.parse(body||'{}').p_patch||{});
+ }
 
-#dashboard[hidden] {
-    display: none !important;
-}
+ else if(path.startsWith('/rest/v1/makeup_bookings?select='))
+  url='/api/admin/bookings';
 
-#dashboard {
-    display: grid;
-    grid-template-columns: 250px minmax(0,1fr);
-    grid-template-rows: auto auto auto;
-    column-gap: 28px;
-    row-gap: 20px;
-    align-items: start;
-}
+ else if(path.startsWith('/rest/v1/makeup_bookings?booking_id=eq.'))
+  url='/api/admin/bookings/'+encodeURIComponent(decodeURIComponent(path.split('booking_id=eq.')[1]||''));
 
-#dashboard > .admin-heading {
-    grid-column: 2;
-    grid-row: 1;
-    padding: 5px 0;
-}
+ const headers={'Content-Type':'application/json',...(opts.headers||{})};
 
-.admin-heading .eyebrow {
-    color: var(--rose);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-}
+ const r=await fetch(API_BASE+url,{
+  method:path.includes('admin_merge_site_content')?'PUT':method,
+  headers,
+  body,
+  credentials:'include'
+ });
 
-.admin-heading h1 {
-    margin: 8px 0;
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(32px,3.5vw,44px);
-    font-weight: 600;
-}
+ const raw=await r.text();
+ let data={};
 
-.admin-muted {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.7;
-}
+ try{
+  data=raw?JSON.parse(raw):{};
+ }catch{}
 
-/* SIDEBAR */
-
-#dashboard > .admin-nav {
-    grid-column: 1;
-    grid-row: 1 / span 3;
-    position: sticky;
-    top: 94px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 16px;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    box-shadow: var(--shadow);
-}
+ if(!r.ok)
+  throw Error(data.message||data.error||('Request failed ('+r.status+')'));
 
-#dashboard > .admin-nav::before {
-    content: "SALON WORKSPACE";
-    padding: 5px 10px 12px;
-    color: #a08c93;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.8px;
+ return data;
 }
 
-.admin-nav button {
-    width: 100%;
-    min-height: 46px;
-    padding: 12px 14px;
-    border: 1px solid transparent;
-    border-radius: 11px;
-    background: transparent;
-    color: #67565d;
-    font-family: 'Poppins',sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-    transition: .2s;
-}
+// WhatsApp phone number normalization
+function normalizeWhatsAppNumber(phoneNumber){
+ let digits=String(phoneNumber??'').replace(/\D/g,'');
 
-.admin-nav button:hover {
-    background: var(--rose-light);
-    color: var(--rose);
-    transform: translateX(3px);
-}
+ if(digits.startsWith('00'))
+  digits=digits.slice(2);
 
-.admin-nav button.active {
-    background: var(--rose);
-    color: white;
-    border-color: var(--rose);
-    box-shadow: 0 6px 15px rgba(166,78,100,.2);
-}
+ if(digits.length===11&&digits.startsWith('0'))
+  digits=digits.slice(1);
 
-/* DASHBOARD CONTENT */
+ if(digits.length===10)
+  digits='91'+digits;
 
-#dashboard > .admin-view {
-    grid-column: 2;
-    grid-row: 2;
-    min-width: 0;
-}
+ if(digits.length<8||digits.length>15)
+  return '';
 
-#dashboard > #status {
-    grid-column: 2;
-    grid-row: 3;
+ return digits;
 }
 
-.admin-view[hidden] {
-    display: none !important;
-}
+function openWhatsAppMessage(phoneNumber,message){
+ const digits=normalizeWhatsAppNumber(phoneNumber);
 
-/* STATISTICS */
+ if(!digits){
+  alert('This phone number is not valid for WhatsApp. Please check the customer number.');
+  return;
+ }
 
-.admin-stat-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
-    gap: 14px;
-    margin-bottom: 22px;
+ const url='https://wa.me/'+digits+'?text='+encodeURIComponent(message);
+ window.open(url,'_blank','noopener');
 }
 
-.admin-stat {
-    position: relative;
-    overflow: hidden;
-    min-height: 118px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 7px;
-    padding: 19px;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-    transition: .2s;
+function status(s){
+ $('#status').textContent=s;
 }
 
-.admin-stat::after {
-    content: "";
-    position: absolute;
-    top: -25px;
-    right: -25px;
-    width: 75px;
-    height: 75px;
-    border-radius: 50%;
-    background: var(--rose-light);
+function clone(v){
+ return JSON.parse(JSON.stringify(v));
 }
 
-.admin-stat:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgba(48,30,38,.09);
-}
+function normalize(){
+ if(!content.services||typeof content.services!=='object')
+  content.services={};
 
-.admin-stat span,
-.admin-stat strong,
-.admin-stat small {
-    position: relative;
-    z-index: 1;
-}
+ if(!Array.isArray(content.gallery))
+  content.gallery=[];
 
-.admin-stat span {
-    color: var(--muted);
-    font-size: 11px;
-}
+ if(!Array.isArray(content.portfolioSections))
+  content.portfolioSections=[...new Set(content.gallery.map(g=>g.section).filter(Boolean))];
 
-.admin-stat strong {
-    color: var(--rose);
-    font-size: 32px;
-    line-height: 1.2;
-}
+ if(!content.settings)
+  content.settings={};
 
-.admin-stat small {
-    color: #9a8b90;
-    font-size: 10px;
+ if(!Array.isArray(content.disabledServices))
+  content.disabledServices=[];
 }
 
-/* PANELS */
-
-.admin-panel {
-    margin: 0 0 22px;
-    padding: 25px;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    box-shadow: var(--shadow);
-}
+async function saveContent(keys){
+ const patch={};
 
-.admin-panel h2 {
-    margin: 0 0 10px;
-    color: var(--text);
-    font-family: 'Playfair Display',serif;
-    font-size: 26px;
-}
+ (keys||[]).forEach(k=>{
+  patch[k]=content[k];
+ });
 
-#view-home .admin-panel {
-    padding: 28px;
-    background: linear-gradient(115deg,#fff 0%,#fff 72%,#fbf0f3 100%);
-}
+ await api('/rest/v1/rpc/admin_merge_site_content',{
+  method:'POST',
+  body:JSON.stringify({p_patch:patch})
+ });
 
-/* BUTTONS */
-
-.admin-btn {
-    min-height: 42px;
-    padding: 11px 17px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--rose);
-    color: white;
-    font-family: 'Poppins',sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: .2s;
+ status('Saved successfully. Refresh the customer website to see the update.');
 }
 
-.admin-btn:hover {
-    background: var(--rose-dark);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(166,78,100,.18);
-}
+async function enter(){
+ await api('/auth/v1/user');
 
-.admin-btn.secondary {
-    background: var(--rose-light);
-    color: var(--rose-dark);
-}
+ content=await api('/rest/v1/site_content?id=eq.main&select=content');
 
-.admin-btn.secondary:hover {
-    background: #f1dce2;
-}
+ normalize();
 
-.admin-btn.danger {
-    background: #8d3946;
-}
+ $('#login').hidden=true;
+ $('#dashboard').hidden=false;
+ $('#signOut').hidden=false;
 
-.admin-btn:disabled {
-    opacity: .55;
-    cursor: wait;
-}
+ const s=content.settings;
 
-.admin-actions {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    flex-wrap: wrap;
-    margin-top: 12px;
-}
+ for(const [id,k] of [
+  ['whatsappNumber','whatsapp'],
+  ['instagramUrl','instagram'],
+  ['mapsUrl','maps'],
+  ['reviewUrl','reviewUrl'],
+  ['addressField','address']
+ ])
+  $('#'+id).value=s[k]||'';
 
-/* FORMS */
+ drawServices();
+ drawSections();
+ drawGallery();
+ updateCounts();
 
-.admin-grid {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 14px;
+ await loadBookings();
 }
 
-.admin-field {
-    display: grid;
-    gap: 7px;
-    margin: 13px 0;
-}
+function showView(name){
+ if(name==='calendar')
+  drawCalendar();
 
-.admin-field label {
-    color: var(--text);
-    font-size: 12px;
-    font-weight: 600;
-}
+ $$('.admin-view').forEach(v=>v.hidden=v.id!=='view-'+name);
 
-.admin-field input,
-.admin-field textarea,
-.admin-field select,
-.service-edit-input {
-    width: 100%;
-    min-height: 44px;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: white;
-    color: var(--text);
-    font-family: 'Poppins',sans-serif;
-    font-size: 13px;
+ $$('.admin-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
 }
 
-.admin-field textarea {
-    min-height: 90px;
-}
+$$('.admin-nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 
-.admin-field input:focus,
-.admin-field textarea:focus,
-.admin-field select:focus,
-.service-edit-input:focus {
-    outline: none;
-    border-color: var(--rose);
-    box-shadow: 0 0 0 3px rgba(166,78,100,.1);
-}
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
 
-/* BOOKINGS */
-
-.booking-admin-row {
-    margin: 13px 0;
-    padding: 18px;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    transition: .2s;
-}
+$('#signIn').onclick=async()=>{
+ $('#loginMessage').textContent='';
 
-.booking-admin-row:hover {
-    border-color: #d9a5b1;
-    box-shadow: var(--shadow);
-}
+ try{
+  const r=await fetch(API_BASE+'/api/admin/login',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   credentials:'include',
+   body:JSON.stringify({
+    email:$('#email').value.trim(),
+    password:$('#password').value
+   })
+  });
 
-.booking-admin-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
+  const d=await r.json();
 
-.booking-status {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 30px;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: capitalize;
-    background: #fff0d5;
-    color: #79500b;
-}
+  if(!r.ok)
+   throw Error(d.message||'Login failed');
 
-.booking-status.approved {
-    background: #e5f5e9;
-    color: #26723b;
-}
+  await enter();
 
-.booking-status.rejected {
-    background: #fde8e8;
-    color: #963d4c;
-}
+ }catch(e){
+  $('#loginMessage').textContent=e.message;
+ }
+};
 
-/* SERVICES */
-
-.service-category {
-    margin: 12px 0;
-    padding: 15px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: white;
-}
+$('#signOut').onclick=async()=>{
+ try{
+  await fetch(API_BASE+'/api/admin/logout',{
+   method:'POST',
+   credentials:'include'
+  });
+ }finally{
+  location.reload();
+ }
+};
 
-.service-category-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-}
+$('#saveSettings').onclick=async()=>{
+ try{
+  const s=content.settings||{};
 
-.service-item-row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-    margin: 8px 0;
-}
+  for(const [id,k] of [
+   ['whatsappNumber','whatsapp'],
+   ['instagramUrl','instagram'],
+   ['mapsUrl','maps'],
+   ['reviewUrl','reviewUrl'],
+   ['addressField','address']
+  ])
+   s[k]=$('#'+id).value.trim();
 
-.service-add-row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-    margin-top: 12px;
-}
+  content.settings=s;
 
-/* GALLERY */
+  await saveContent(['settings']);
 
-.gallery-admin-item {
-    padding: 14px 0;
-    border-bottom: 1px solid var(--border);
-}
+ }catch(e){
+  status(e.message);
+ }
+};
 
-.gallery-admin-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-}
+function drawServices(){
+ const host=$('#serviceEditor');
+ host.replaceChildren();
 
-.gallery-item-editor {
-    padding: 14px;
-    margin-top: 10px;
-    border-radius: 12px;
-    background: #fcf4f6;
-}
+ Object.entries(content.services).forEach(([category,items])=>{
+  const card=document.createElement('section');
+  card.className='service-category';
 
-/* CALENDAR */
-
-.calendar-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 22px 0 16px;
-}
+  const head=document.createElement('div');
+  head.className='service-category-head';
 
-.calendar-toolbar strong {
-    font-family: 'Playfair Display',serif;
-    font-size: 22px;
-    text-align: center;
-}
+  const title=document.createElement('strong');
+  title.textContent=category;
 
-.calendar-weekdays,
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7,minmax(0,1fr));
-    gap: 8px;
-}
+  const actions=document.createElement('div');
+  actions.className='admin-actions';
 
-.calendar-weekdays {
-    margin-bottom: 8px;
-}
+  const rename=document.createElement('button');
+  rename.className='admin-btn secondary';
+  rename.textContent='Rename category';
 
-.calendar-weekdays span {
-    padding: 9px 0;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
-    text-align: center;
-}
+  rename.onclick=()=>{
+   const next=prompt('Enter the new category name:',category)?.trim();
 
-.calendar-day {
-    min-height: 60px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 5px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: white;
-    color: var(--text);
-    font-family: 'Poppins',sans-serif;
-    font-size: 13px;
-    cursor: pointer;
-    transition: .2s;
-}
+   if(!next||next===category)return;
 
-.calendar-day:hover {
-    border-color: var(--rose);
-    transform: translateY(-2px);
-}
+   if(content.services[next])
+    return status('A category with that name already exists.');
 
-.calendar-day.empty {
-    visibility: hidden;
-}
+   const entries=content.services[category];
 
-.calendar-day.booked {
-    background: #f8dfe5;
-    border-color: #d99aaa;
-    color: #71384a;
-    font-weight: 700;
-}
+   delete content.services[category];
 
-.calendar-day.selected {
-    outline: 3px solid var(--rose);
-    outline-offset: 2px;
-}
+   content.services[next]=entries;
 
-.calendar-day .calendar-count {
-    font-size: 10px;
-    font-weight: 600;
-}
+   content.disabledServices=content.disabledServices.map(x=>
+    x.startsWith(category+'::')
+     ?next+'::'+x.slice(category.length+2)
+     :x
+   );
 
-.calendar-legend {
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-    margin: 16px 0;
-    color: var(--muted);
-    font-size: 12px;
-}
+   drawServices();
+  };
 
-.calendar-legend span {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
+  const remove=document.createElement('button');
+  remove.className='admin-btn danger';
+  remove.textContent='Remove category';
 
-.calendar-key {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: 4px;
-    background: #f8dfe5;
-    border: 1px solid #d99aaa;
-}
+  remove.onclick=()=>{
+   if(!confirm('Remove "'+category+'" and all its service names from the website?'))
+    return;
 
-.calendar-key.available {
-    background: white;
-    border-color: #e7dfe0;
-}
+   delete content.services[category];
 
-.calendar-day-details {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-}
+   drawServices();
+  };
 
-.calendar-appointment {
-    margin: 12px 0;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    background: #fffdfd;
-}
+  actions.append(rename,remove);
+  head.append(title,actions);
+  card.append(head);
 
-.calendar-appointment h3 {
-    margin: 0 0 7px;
-    font-family: 'Playfair Display',serif;
-    font-size: 18px;
-}
+  (Array.isArray(items)?items:[]).forEach((item,i)=>{
+   const row=document.createElement('div');
+   row.className='service-item-row';
 
-.calendar-appointment p {
-    margin: 5px 0;
-    font-size: 13px;
-    line-height: 1.6;
-}
+   const input=document.createElement('input');
+   input.className='service-edit-input';
+   input.value=item;
+   input.setAttribute('aria-label','Service name');
 
-/* STATUS MESSAGE */
-
-.admin-message {
-    padding: 13px;
-    margin: 12px 0;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    background: var(--rose-light);
-    color: var(--rose-dark);
-    font-size: 13px;
-}
+   input.addEventListener('change',()=>{
+    const previous=content.services[category][i];
+    const next=input.value.trim();
 
-/* RESPONSIVE */
+    content.services[category][i]=next;
 
-@media(max-width:900px) {
-    #dashboard {
-        grid-template-columns: 215px minmax(0,1fr);
-        column-gap: 18px;
+    if(content.disabledServices.includes(category+'::'+previous)){
+     content.disabledServices=content.disabledServices.filter(x=>x!==category+'::'+previous);
+     content.disabledServices.push(category+'::'+next);
     }
+   });
 
-    .admin-stat-grid {
-        grid-template-columns: repeat(2,minmax(0,1fr));
-    }
+   const enabled=document.createElement('label');
+
+   enabled.style.cssText='display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap';
+
+   const toggle=document.createElement('input');
+   toggle.type='checkbox';
+   toggle.checked=!content.disabledServices.includes(category+'::'+item);
+   toggle.style.width='auto';
+
+   toggle.addEventListener('change',()=>{
+    const key=category+'::'+input.value.trim();
+
+    content.disabledServices=content.disabledServices.filter(x=>x!==category+'::'+item);
+
+    if(!toggle.checked)
+     content.disabledServices.push(key);
+   });
+
+   enabled.append(toggle,document.createTextNode('Show'));
+
+   const del=document.createElement('button');
+   del.className='admin-btn secondary';
+   del.textContent='Remove';
+
+   del.onclick=()=>{
+    if(!confirm('Remove this service from the catalogue?'))
+     return;
+
+    content.services[category].splice(i,1);
+
+    content.disabledServices=content.disabledServices.filter(x=>x!==category+'::'+item);
+
+    drawServices();
+   };
+
+   row.append(input,enabled,del);
+   card.append(row);
+  });
+
+  const add=document.createElement('div');
+  add.className='service-add-row';
+
+  const input=document.createElement('input');
+  input.className='service-edit-input';
+  input.placeholder='Type a new service name';
+
+  const btn=document.createElement('button');
+  btn.className='admin-btn secondary';
+  btn.textContent='Add service';
+
+  btn.onclick=()=>{
+   const value=input.value.trim();
+
+   if(!value)
+    return status('Enter a service name first.');
+
+   if(content.services[category].some(x=>String(x).toLowerCase()===value.toLowerCase()))
+    return status('That service is already listed.');
+
+   content.services[category].push(value);
+
+   drawServices();
+  };
+
+  add.append(input,btn);
+  card.append(add);
+  host.append(card);
+ });
 }
 
-@media(max-width:760px) {
-    .admin-shell {
-        width: calc(100% - 30px);
-        padding: 20px 0 35px;
-    }
+$('#addCategory').onclick=()=>{
+ const name=prompt('Enter a new service category name:')?.trim();
 
-    #dashboard {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-    }
+ if(!name)return;
 
-    #dashboard > .admin-heading,
-    #dashboard > .admin-nav,
-    #dashboard > .admin-view,
-    #dashboard > #status {
-        width: 100%;
-        box-sizing: border-box;
-    }
+ if(content.services[name])
+  return status('That category already exists.');
 
-    #dashboard > .admin-nav {
-        position: static;
-        display: grid;
-        grid-template-columns: repeat(2,minmax(0,1fr));
-        gap: 7px;
-        padding: 12px;
-    }
+ content.services[name]=[];
 
-    #dashboard > .admin-nav::before {
-        grid-column: 1 / -1;
-    }
+ drawServices();
+};
 
-    #dashboard > .admin-nav button {
-        text-align: center;
-        padding: 11px 8px;
-        font-size: 11px;
-    }
+$('#saveServices').onclick=async()=>{
+ try{
+  for(const [k,v] of Object.entries(content.services)){
+   if(!k.trim()||!Array.isArray(v)||v.some(x=>!String(x).trim()))
+    throw Error('Please check category and service names.');
 
-    .admin-top {
-        padding: 11px 15px;
-    }
+   content.services[k]=v.map(x=>String(x).trim());
+  }
 
-    .admin-stat-grid {
-        grid-template-columns: repeat(2,minmax(0,1fr));
-    }
+  await saveContent(['services','disabledServices']);
 
-    .admin-stat {
-        min-height: 100px;
-        padding: 14px;
-    }
+ }catch(e){
+  status(e.message);
+ }
+};
 
-    .admin-stat strong {
-        font-size: 27px;
-    }
-
-    .admin-panel {
-        padding: 17px;
-    }
-
-    .admin-grid {
-        grid-template-columns: 1fr;
-    }
+function sections(){
+ return content.portfolioSections;
 }
 
-@media(max-width:480px) {
-    .calendar-weekdays,
-    .calendar-grid {
-        gap: 4px;
-    }
+function drawSections(){
+ const list=$('#portfolioSectionList');
+ list.replaceChildren();
 
-    .calendar-day {
-        min-height: 45px;
-        padding: 3px;
-        font-size: 11px;
-        border-radius: 8px;
-    }
+ sections().forEach((name,i)=>{
+  const row=document.createElement('div');
+  row.className='gallery-admin-item';
 
-    .calendar-toolbar strong {
-        font-size: 16px;
-    }
+  const label=document.createElement('strong');
+  label.textContent=name;
+  row.append(label);
 
-    .calendar-toolbar .admin-btn {
-        padding: 9px 10px;
-        font-size: 10px;
-    }
+  const rename=document.createElement('button');
+  rename.className='admin-btn secondary';
+  rename.textContent='Rename';
+
+  rename.onclick=()=>{
+   const next=prompt('Enter the new section name:',name)?.trim();
+
+   if(!next||next===name)return;
+
+   if(sections().includes(next))
+    return status('That section already exists.');
+
+   content.portfolioSections[i]=next;
+
+   content.gallery.forEach(g=>{
+    if(g.section===name)
+     g.section=next;
+   });
+
+   drawSections();
+   drawGallery();
+  };
+
+  const remove=document.createElement('button');
+  remove.className='admin-btn danger';
+  remove.textContent='Remove';
+
+  remove.onclick=()=>{
+   if(!confirm('Remove this section? Photos in this section will also be removed.'))
+    return;
+
+   content.portfolioSections.splice(i,1);
+   content.gallery=content.gallery.filter(g=>g.section!==name);
+
+   drawSections();
+   drawGallery();
+  };
+
+  row.append(rename,remove);
+  list.append(row);
+ });
 }
 
-.admin-btn:focus-visible,
-.admin-nav button:focus-visible,
-.calendar-day:focus-visible {
-    outline: 3px solid #d99aaa;
-    outline-offset: 3px;
+$('#addPortfolioSection').onclick=()=>{
+ const name=prompt('Enter a new portfolio section name:')?.trim();
+
+ if(!name)return;
+
+ if(sections().includes(name))
+  return status('That section already exists.');
+
+ content.portfolioSections.push(name);
+
+ drawSections();
+ drawGallery();
+};
+
+$('#savePortfolioSections').onclick=async()=>{
+ try{
+  await saveContent(['portfolioSections','gallery']);
+ }catch(e){
+  status(e.message);
+ }
+};
+
+function drawGallery(){
+ const host=$('#galleryList');
+ host.replaceChildren();
+
+ content.gallery.forEach((photo,i)=>{
+  const row=document.createElement('div');
+  row.className='gallery-admin-item';
+
+  const image=document.createElement('img');
+  image.src=photo.url;
+  image.alt=photo.title||'Portfolio image';
+
+  const info=document.createElement('div');
+  info.className='gallery-admin-info';
+
+  const title=document.createElement('strong');
+  title.textContent=photo.title||'Untitled';
+
+  const section=document.createElement('small');
+  section.textContent=photo.section||'Uncategorized';
+
+  info.append(title,section);
+
+  const actions=document.createElement('div');
+  actions.className='admin-actions';
+
+  const edit=document.createElement('button');
+  edit.className='admin-btn secondary';
+  edit.textContent='Edit';
+
+  edit.onclick=()=>{
+   const nextTitle=prompt('Photo title:',photo.title||'');
+   if(nextTitle===null)return;
+
+   const nextSection=prompt('Section:',photo.section||'');
+   if(nextSection===null)return;
+
+   photo.title=nextTitle.trim();
+   photo.section=nextSection.trim();
+
+   if(photo.section&&!sections().includes(photo.section))
+    content.portfolioSections.push(photo.section);
+
+   drawSections();
+   drawGallery();
+  };
+
+  const del=document.createElement('button');
+  del.className='admin-btn danger';
+  del.textContent='Remove';
+
+  del.onclick=()=>{
+   if(!confirm('Remove this portfolio photo?'))return;
+
+   content.gallery.splice(i,1);
+   drawGallery();
+  };
+
+  actions.append(edit,del);
+  row.append(image,info,actions);
+  host.append(row);
+ });
 }
-</style>
-</head>
-
-<body class="admin-body">
-
-<header class="admin-top">
-    <a class="admin-brand" href="index.html">
-        <img src="assets/logo.webp" alt="Sujatha Spa and Saloon logo">
-        <span>
-            <strong>SUJATHA</strong>
-            <small>Spa & Saloon · Admin</small>
-        </span>
-    </a>
-
-    <div class="admin-top-right">
-        <a class="admin-muted" href="index.html">View website ↗</a>
-        <button id="signOut" class="admin-btn secondary" hidden>Sign out</button>
-    </div>
-</header>
-
-<main class="admin-shell">
-
-    <!-- ADMIN LOGIN -->
-    <section id="login" class="admin-login">
-        <div class="admin-panel">
-            <p class="eyebrow">WELCOME BACK</p>
-            <h1>Admin sign in</h1>
-            <p class="admin-muted">
-                Sign in to manage bookings, services and portfolio photos.
-            </p>
-
-            <div class="admin-field">
-                <label for="email">Email address</label>
-                <input id="email" type="email" autocomplete="username"
-                       placeholder="Enter admin email">
-            </div>
-
-            <div class="admin-field">
-                <label for="password">Password</label>
-                <input id="password" type="password"
-                       autocomplete="current-password"
-                       placeholder="Enter password">
-            </div>
-
-            <button id="signIn" class="admin-btn" style="width:100%">
-                Sign in
-            </button>
-
-            <p id="loginMessage" class="admin-muted" role="status"></p>
-        </div>
-    </section>
-
-    <!-- ADMIN DASHBOARD -->
-    <section id="dashboard" hidden>
-
-        <div class="admin-heading">
-            <p class="eyebrow">SALON MANAGEMENT</p>
-            <h1>Good day!</h1>
-            <p class="admin-muted">
-                Your salon at a glance. Choose a task from the menu to get started.
-            </p>
-        </div>
-
-        <!-- SIDEBAR -->
-        <nav class="admin-nav" aria-label="Admin sections">
-            <button class="active" data-view="home">Overview</button>
-            <button data-view="bookings">Makeup bookings</button>
-            <button data-view="calendar">Booking calendar</button>
-            <button data-view="services">Manage services</button>
-            <button data-view="gallery">Portfolio gallery</button>
-            <button data-view="settings">Website settings</button>
-        </nav>
-
-        <!-- OVERVIEW -->
-        <section class="admin-view" id="view-home">
-
-            <div class="admin-stat-grid">
-
-                <div class="admin-stat">
-                    <span class="admin-muted">Pending requests</span>
-                    <strong id="pendingCount">—</strong>
-                    <small>Needs your attention</small>
-                </div>
-
-                <div class="admin-stat">
-                    <span class="admin-muted">Approved bookings</span>
-                    <strong id="approvedCount">—</strong>
-                    <small>Confirmed customers</small>
-                </div>
-
-                <div class="admin-stat">
-                    <span class="admin-muted">Rejected requests</span>
-                    <strong id="rejectedCount">—</strong>
-                    <small>Not approved</small>
-                </div>
-
-                <div class="admin-stat">
-                    <span class="admin-muted">Total bookings</span>
-                    <strong id="totalCount">—</strong>
-                    <small>All requests received</small>
-                </div>
-
-                <div class="admin-stat">
-                    <span class="admin-muted">Portfolio items</span>
-                    <strong id="galleryCount">—</strong>
-                    <small>Photos and videos</small>
-                </div>
-
-            </div>
-
-            <div class="admin-panel">
-                <h2>Quick help</h2>
-                <p class="admin-muted">
-                    Welcome! Manage customer makeup requests, update salon
-                    services and look after your portfolio here. Your existing
-                    portfolio photos and videos are kept safe when you edit
-                    service details.
-                </p>
-                <button class="admin-btn" data-go="bookings">
-                    Open makeup bookings
-                </button>
-            </div>
-
-        </section>
-
-        <!-- MAKEUP BOOKINGS -->
-        <section class="admin-view" id="view-bookings" hidden>
-
-            <div class="admin-panel">
-                <h2>Makeup bookings</h2>
-
-                <p class="admin-muted">
-                    Review requests and update their status. WhatsApp opens
-                    with a prepared message; press Send in WhatsApp to send it.
-                </p>
-
-                <div class="admin-actions">
-                    <button id="refreshBookings" class="admin-btn secondary">
-                        Refresh bookings
-                    </button>
-
-                    <select id="bookingFilter" class="service-edit-input"
-                            style="max-width:190px">
-                        <option value="all">All bookings</option>
-                        <option value="pending">Pending</option>
-                        <option value="approved">Approved</option>
-                        <option value="rejected">Rejected</option>
-                    </select>
-                </div>
-
-                <div id="bookingList" aria-live="polite"></div>
-            </div>
-
-        </section>
-
-        <!-- BOOKING CALENDAR -->
-        <section class="admin-view" id="view-calendar" hidden>
-
-            <div class="admin-panel">
-                <h2>Makeup booking calendar</h2>
-
-                <p class="admin-muted">
-                    Dates highlighted in rose have one or more makeup events.
-                    Select a highlighted date to see who booked, the makeup
-                    type and appointment time.
-                </p>
-
-                <div class="calendar-toolbar">
-                    <button id="calendarPrev" class="admin-btn secondary"
-                            type="button" aria-label="Previous month">
-                        ‹ Previous
-                    </button>
-
-                    <strong id="calendarMonth" aria-live="polite"></strong>
-
-                    <button id="calendarNext" class="admin-btn secondary"
-                            type="button" aria-label="Next month">
-                        Next ›
-                    </button>
-                </div>
-
-                <div class="calendar-weekdays">
-                    <span>Sun</span>
-                    <span>Mon</span>
-                    <span>Tue</span>
-                    <span>Wed</span>
-                    <span>Thu</span>
-                    <span>Fri</span>
-                    <span>Sat</span>
-                </div>
-
-                <div id="calendarGrid" class="calendar-grid"
-                     aria-label="Booking calendar"></div>
-
-                <div class="calendar-legend">
-                    <span>
-                        <i class="calendar-key booked"></i>
-                        Booked date
-                    </span>
-                    <span>
-                        <i class="calendar-key available"></i>
-                        No booking
-                    </span>
-                </div>
-
-                <div id="calendarDayDetails" class="calendar-day-details"
-                     aria-live="polite">
-                    <p class="admin-muted">
-                        Select a date to view its appointments.
-                    </p>
-                </div>
-            </div>
-
-        </section>
-
-        <!-- MANAGE SERVICES -->
-        <section class="admin-view" id="view-services" hidden>
-
-            <div class="admin-panel">
-                <h2>Manage services</h2>
-
-                <p class="admin-muted">
-                    Add, rename or remove services using these simple controls.
-                    No code or JSON editing is needed.
-                </p>
-
-                <div id="serviceEditor"></div>
-
-                <div class="admin-actions">
-                    <button id="addCategory" class="admin-btn secondary">
-                        + Add category
-                    </button>
-
-                    <button id="saveServices" class="admin-btn">
-                        Save all service changes
-                    </button>
-                </div>
-            </div>
-
-        </section>
-
-        <!-- PORTFOLIO GALLERY -->
-        <section class="admin-view" id="view-gallery" hidden>
-
-            <div class="admin-panel">
-                <h2>Portfolio gallery</h2>
-
-                <p class="admin-muted">
-                    Existing portfolio records and image URLs are loaded from
-                    your current database. This editor only updates gallery
-                    details. It does not delete files from Supabase Storage.
-                </p>
-
-                <div class="admin-actions">
-                    <button id="backupGallery" class="admin-btn secondary">
-                        Download gallery backup
-                    </button>
-                </div>
-
-                <div id="portfolioSections">
-                    <h3>Portfolio sections</h3>
-
-                    <p class="admin-muted">
-                        Rename a section to update its label on existing items.
-                    </p>
-
-                    <div id="portfolioSectionList"></div>
-
-                    <div class="service-add-row">
-                        <input id="newPortfolioSection"
-                               class="service-edit-input"
-                               placeholder="New section name">
-
-                        <button id="addPortfolioSection"
-                                class="admin-btn secondary">
-                            Add section
-                        </button>
-                    </div>
-                </div>
-
-                <hr style="border:0;border-top:1px solid #eee2e5;margin:20px 0">
-
-                <h3>Add a portfolio item</h3>
-
-                <div class="admin-grid">
-
-                    <div class="admin-field">
-                        <label for="photoTitle">Photo title</label>
-                        <input id="photoTitle" placeholder="e.g. Bridal look">
-                    </div>
-
-                    <div class="admin-field">
-                        <label for="photoUrl">Public HTTPS image/video URL</label>
-                        <input id="photoUrl" type="url"
-                               placeholder="Paste image URL">
-                    </div>
-
-                    <div class="admin-field">
-                        <label for="photoSection">Portfolio section</label>
-                        <select id="photoSection"></select>
-                    </div>
-
-                    <div class="admin-field">
-                        <label for="photoType">Media type</label>
-                        <select id="photoType">
-                            <option value="image">Image</option>
-                            <option value="video">Video</option>
-                        </select>
-                    </div>
-
-                </div>
-
-                <button id="addPhoto" class="admin-btn">
-                    Add portfolio item
-                </button>
-
-                <div id="galleryItems"></div>
-            </div>
-
-        </section>
-
-        <!-- WEBSITE SETTINGS -->
-        <section class="admin-view" id="view-settings" hidden>
-
-            <div class="admin-panel">
-                <h2>Website settings</h2>
-
-                <p class="admin-muted">
-                    Update your salon contact details.
-                </p>
-
-                <div class="admin-grid">
-
-                    <div class="admin-field">
-                        <label for="whatsappNumber">
-                            WhatsApp number (country code + number)
-                        </label>
-                        <input id="whatsappNumber">
-                    </div>
-
-                    <div class="admin-field">
-                        <label for="instagramUrl">Instagram URL</label>
-                        <input id="instagramUrl">
-                    </div>
-
-                    <div class="admin-field">
-                        <label for="mapsUrl">Google Maps URL</label>
-                        <input id="mapsUrl">
-                    </div>
-
-                    <div class="admin-field">
-                        <label for="reviewUrl">Google review link</label>
-                        <input id="reviewUrl">
-                    </div>
-
-                </div>
-
-                <div class="admin-field">
-                    <label for="addressField">Salon address</label>
-                    <textarea id="addressField"></textarea>
-                </div>
-
-                <button id="saveSettings" class="admin-btn">
-                    Save settings
-                </button>
-            </div>
-
-        </section>
-
-        <p id="status" class="admin-message" role="status"
-           aria-live="polite"></p>
-
-    </section>
-
-</main>
-
-<script src="config.js"></script>
-<script src="admin.js?v=20261107-dashboard2"></script>
-
-</body>
-</html>
+
+$('#addPhoto').onclick=()=>{
+ const title=$('#photoTitle').value.trim();
+ const url=$('#photoUrl').value.trim();
+ const section=$('#photoSection').value.trim();
+
+ if(!title||!url||!section)
+  return status('Enter the photo title, image URL and section.');
+
+ if(!/^https?:\/\//i.test(url))
+  return status('Enter a valid image URL.');
+
+ if(!sections().includes(section))
+  content.portfolioSections.push(section);
+
+ content.gallery.push({title,url,section});
+
+ $('#photoTitle').value='';
+ $('#photoUrl').value='';
+
+ drawSections();
+ drawGallery();
+};
+
+$('#saveGallery').onclick=async()=>{
+ const before=clone(content);
+
+ try{
+  await saveContent(['gallery','portfolioSections']);
+
+  $('#photoTitle').value='';
+  $('#photoUrl').value='';
+
+  drawGallery();
+
+ }catch(e){
+  content=before;
+  status(e.message);
+ }
+};
+
+$('#backupGallery').onclick=()=>{
+ const data={
+  exported_at:new Date().toISOString(),
+  portfolioSections:content.portfolioSections||[],
+  gallery:content.gallery||[]
+ };
+
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='sujatha-portfolio-backup-'+new Date().toISOString().slice(0,10)+'.json';
+
+ a.click();
+
+ URL.revokeObjectURL(a.href);
+
+ status('Gallery listing backup downloaded. This contains image URLs and metadata, not the image files themselves.');
+};
+
+function updateCounts(){
+ $('#galleryCount').textContent=(content.gallery||[]).length;
+ $('#pendingCount').textContent=bookings.filter(b=>b.status==='pending').length;
+ $('#approvedCount').textContent=bookings.filter(b=>b.status==='approved').length;
+
+ const rejected=bookings.filter(b=>b.status==='rejected').length;
+
+ if($('#rejectedCount'))
+  $('#rejectedCount').textContent=rejected;
+
+ if($('#totalCount'))
+  $('#totalCount').textContent=bookings.length;
+}
+
+function eventDescription(b){
+ const d=b.event_details||{};
+
+ if(b.makeup_type==='Wedding Makeup'){
+  const selection=d.wedding_selection||'both';
+  let out='';
+
+  if(selection==='muhurtham'||selection==='both')
+   out+='<p><strong>Muhurtham:</strong> '+esc(d.muhurtham?.date||'')+' · '+esc(d.muhurtham?.time||'')+'</p>';
+
+  if(selection==='reception'||selection==='both')
+   out+='<p><strong>Reception:</strong> '+esc(d.reception?.date||'')+' · '+esc(d.reception?.time||'')+'</p>';
+
+  return out+'<p><strong>Venue:</strong> '+esc(d.venue||'')+'</p>';
+ }
+
+ return '<p><strong>Event:</strong> '+esc(d.event_date)+' · '+esc(d.event_time)+'</p><p><strong>Venue:</strong> '+esc(d.venue)+'</p>';
+}
+
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let selectedCalendarDate='';
+
+function calendarEvents(){
+ const events=[];
+
+ bookings.forEach(b=>{
+  if(String(b.status||'').toLowerCase()==='rejected')
+   return;
+
+  const d=b.event_details||{};
+
+  const add=(date,time,label,venue)=>{
+   if(!date)return;
+
+   const key=String(date).slice(0,10);
+
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(key))
+    return;
+
+   events.push({
+    date:key,
+    time:String(time||''),
+    label,
+    venue:String(venue||''),
+    booking:b
+   });
+  };
+
+  if(b.makeup_type==='Wedding Makeup'){
+   const selection=d.wedding_selection||'both';
+
+   if(selection==='muhurtham'||selection==='both')
+    add(d.muhurtham?.date,d.muhurtham?.time,'Muhurtham',d.venue);
+
+   if(selection==='reception'||selection==='both')
+    add(d.reception?.date,d.reception?.time,'Reception',d.venue);
+
+  }else{
+   add(d.event_date,d.event_time,'Makeup appointment',d.venue);
+  }
+ });
+
+ return events.sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+}
+
+function localDateLabel(iso){
+ const [y,m,d]=iso.split('-').map(Number);
+
+ return new Date(y,m-1,d).toLocaleDateString(undefined,{
+  weekday:'long',
+  day:'numeric',
+  month:'long',
+  year:'numeric'
+ });
+}
+
+function drawCalendar(){
+ const grid=$('#calendarGrid');
+
+ if(!grid)return;
+
+ const year=calendarMonth.getFullYear();
+ const month=calendarMonth.getMonth();
+
+ $('#calendarMonth').textContent=calendarMonth.toLocaleDateString(undefined,{
+  month:'long',
+  year:'numeric'
+ });
+
+ const first=new Date(year,month,1).getDay();
+ const days=new Date(year,month+1,0).getDate();
+
+ const events=calendarEvents();
+ const byDate={};
+
+ events.forEach(ev=>(byDate[ev.date]??=[]).push(ev));
+
+ grid.replaceChildren();
+
+ for(let i=0;i<first;i++){
+  const blank=document.createElement('div');
+  blank.className='calendar-day empty';
+  blank.setAttribute('aria-hidden','true');
+  grid.append(blank);
+ }
+
+ for(let day=1;day<=days;day++){
+  const key=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+
+  const dayEvents=byDate[key]||[];
+
+  const btn=document.createElement('button');
+  btn.type='button';
+
+  btn.className='calendar-day'+
+   (dayEvents.length?' booked':'')+
+   (selectedCalendarDate===key?' selected':'');
+
+  const number=document.createElement('span');
+  number.className='calendar-day-number';
+  number.textContent=day;
+
+  btn.append(number);
+
+  if(dayEvents.length){
+   const count=document.createElement('span');
+   count.className='calendar-event-count';
+   count.textContent=dayEvents.length+' booking'+(dayEvents.length===1?'':'s');
+   btn.append(count);
+  }
+
+  btn.onclick=()=>{
+   selectedCalendarDate=key;
+   drawCalendar();
+   drawCalendarDetails(key);
+  };
+
+  grid.append(btn);
+ }
+
+ drawCalendarDetails(selectedCalendarDate||new Date().toISOString().slice(0,10));
+}
+
+function drawCalendarDetails(date){
+ const host=$('#calendarDetails');
+
+ if(!host)return;
+
+ host.replaceChildren();
+
+ if(!date){
+  host.textContent='Select a date to view bookings.';
+  return;
+ }
+
+ const events=calendarEvents().filter(e=>e.date===date);
+
+ const heading=document.createElement('h3');
+ heading.textContent=localDateLabel(date);
+ host.append(heading);
+
+ if(!events.length){
+  const empty=document.createElement('p');
+  empty.textContent='No bookings for this date.';
+  host.append(empty);
+  return;
+ }
+
+ events.forEach(ev=>{
+  const b=ev.booking;
+
+  const card=document.createElement('article');
+  card.className='calendar-booking-card';
+
+  const name=document.createElement('strong');
+  name.textContent=b.customer_name||'Customer';
+
+  const details=document.createElement('p');
+  details.textContent=ev.label+' · '+(ev.time||'Time not specified');
+
+  const phone=document.createElement('p');
+  phone.textContent='Phone: '+(b.phone||'Not provided');
+
+  const venue=document.createElement('p');
+  venue.textContent='Venue: '+(ev.venue||'Not provided');
+
+  const message='Hello '+b.customer_name+', regarding your '+ev.label+' appointment for '+b.makeup_type+' on '+date+' at '+ev.time+'.';
+
+  const whatsapp=makeButton('WhatsApp message',()=>{
+   openWhatsAppMessage(b.phone,message);
+  });
+
+  card.append(name,details,phone,venue,whatsapp);
+  host.append(card);
+ });
+}
+
+$('#calendarPrev').onclick=()=>{
+ calendarMonth.setMonth(calendarMonth.getMonth()-1);
+ drawCalendar();
+};
+
+$('#calendarNext').onclick=()=>{
+ calendarMonth.setMonth(calendarMonth.getMonth()+1);
+ drawCalendar();
+};
+
+$('#calendarToday').onclick=()=>{
+ calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+ selectedCalendarDate=new Date().toISOString().slice(0,10);
+ drawCalendar();
+};
+
+async function loadBookings(){
+ try{
+  bookings=await api('/rest/v1/makeup_bookings?select=*');
+
+  if(!Array.isArray(bookings))
+   bookings=[];
+
+  drawBookings();
+  updateCounts();
+  drawCalendar();
+
+ }catch(e){
+  status(e.message);
+ }
+}
+
+function drawBookings(){
+ const host=$('#bookingList');
+
+ if(!host)return;
+
+ host.replaceChildren();
+
+ // Apply the selected status filter before rendering the booking cards.
+ const selectedFilter=String($('#bookingFilter')?.value||'all').trim().toLowerCase();
+
+ const sorted=[...bookings]
+  .filter(b=>{
+   const bookingStatus=String(b.status||'pending').trim().toLowerCase();
+   return selectedFilter==='all'||bookingStatus===selectedFilter;
+  })
+  .sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+
+ if(sorted.length===0){
+  const empty=document.createElement('p');
+  empty.className='admin-muted';
+  empty.textContent=selectedFilter==='all'
+   ?'No makeup bookings found.'
+   :'No '+selectedFilter+' bookings found.';
+  host.append(empty);
+  return;
+ }
+
+ sorted.forEach(b=>{
+  const card=document.createElement('article');
+  card.className='booking-card';
+
+  const head=document.createElement('div');
+  head.className='booking-card-head';
+
+  const title=document.createElement('strong');
+  title.textContent=(b.customer_name||'Customer')+' — '+(b.makeup_type||'Makeup');
+
+  const statusBadge=document.createElement('span');
+  statusBadge.className='booking-status '+String(b.status||'pending').toLowerCase();
+  statusBadge.textContent=b.status||'pending';
+
+  head.append(title,statusBadge);
+
+  const details=document.createElement('div');
+  details.className='booking-card-details';
+
+  details.innerHTML=
+   '<p><strong>Booking ID:</strong> '+esc(b.booking_id)+'</p>'+
+   '<p><strong>Phone:</strong> '+esc(b.phone)+'</p>'+
+   '<p><strong>Email:</strong> '+esc(b.email)+'</p>'+
+   '<p><strong>Event details:</strong></p>'+
+   eventDescription(b);
+
+  const actions=document.createElement('div');
+  actions.className='admin-actions';
+
+  if(b.status==='pending'){
+   actions.append(
+    makeButton('Approve',()=>updateBooking(b,'approved'),'admin-btn'),
+    makeButton('Reject',()=>updateBooking(b,'rejected'),'admin-btn danger')
+   );
+  }
+
+  const msg='Hello '+b.customer_name+', your '+b.makeup_type+' request ('+b.booking_id+') has been '+b.status+'. Please contact Sujatha Spa & Saloon if you have any questions.';
+
+  const wa=makeButton('WhatsApp message',()=>{
+   openWhatsAppMessage(b.phone,msg);
+  });
+
+  actions.append(wa);
+
+  card.append(head,details,actions);
+  host.append(card);
+ });
+}
+
+async function updateBooking(booking,newStatus){
+ if(!confirm('Are you sure you want to '+newStatus+' this booking?'))
+  return;
+
+ try{
+  await api('/rest/v1/makeup_bookings?booking_id=eq.'+encodeURIComponent(booking.booking_id),{
+   method:'PATCH',
+   body:JSON.stringify({status:newStatus})
+  });
+
+  booking.status=newStatus;
+
+  drawBookings();
+  updateCounts();
+  drawCalendar();
+
+  status('Booking '+newStatus+' successfully.');
+
+ }catch(e){
+  status(e.message);
+ }
+}
+
+// Re-render the list whenever the admin changes Pending / Approved / Rejected.
+$('#bookingFilter')?.addEventListener('change',drawBookings);
+
+$('#refreshBookings').onclick=loadBookings;
+
+(async()=>{
+ try{
+  await enter();
+ }catch(e){
+  // The user may not be logged in yet.
+ }
+})();
