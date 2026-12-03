@@ -3,6 +3,10 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
 let token='',content={},bookings=[];
 
+// IMPORTANT: Initialize calendar variables before any functions use them.
+let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let selectedCalendarDate='';
+
 const API_BASE=(window.API_BASE_URL||'').replace(/\/+$/,'');
 
 /* ---------------- API HANDLER ---------------- */
@@ -43,8 +47,7 @@ async function api(path,opts={}){
  try{
   data=raw?JSON.parse(raw):{};
  }catch{
-  if(raw)
-   throw Error('The server returned an invalid response.');
+  if(raw)throw Error('The server returned an invalid response.');
  }
 
  if(!r.ok)
@@ -58,11 +61,9 @@ async function api(path,opts={}){
 function unwrapContent(data){
  if(!data)return {};
 
- // Handle a direct content object.
  if(data.content&&typeof data.content==='object')
   return data.content;
 
- // Handle an array response.
  if(Array.isArray(data)){
   if(data.length&&data[0]?.content)
    return data[0].content;
@@ -70,7 +71,6 @@ function unwrapContent(data){
   return {};
  }
 
- // Handle a nested data response.
  if(data.data&&typeof data.data==='object'){
   if(data.data.content&&typeof data.data.content==='object')
    return data.data.content;
@@ -136,19 +136,15 @@ function openWhatsAppMessage(phoneNumber,message){
 
 function status(s){
  const element=$('#status');
-
- if(element)
-  element.textContent=s;
+ if(element)element.textContent=s;
 }
 
 function makeButton(label,onClick,className='admin-btn'){
  const button=document.createElement('button');
-
  button.type='button';
  button.className=className;
  button.textContent=label;
  button.addEventListener('click',onClick);
-
  return button;
 }
 
@@ -198,7 +194,6 @@ async function enter(){
  const response=await api('/rest/v1/site_content?id=eq.main&select=content');
 
  content=unwrapContent(response);
-
  normalize();
 
  if($('#login'))$('#login').hidden=true;
@@ -215,9 +210,7 @@ async function enter(){
   ['addressField','address']
  ]){
   const element=$('#'+id);
-
-  if(element)
-   element.value=s[k]||'';
+  if(element)element.value=s[k]||'';
  }
 
  drawServices();
@@ -309,13 +302,10 @@ $('#saveSettings').onclick=async()=>{
    ['addressField','address']
   ]){
    const element=$('#'+id);
-
-   if(element)
-    s[k]=element.value.trim();
+   if(element)s[k]=element.value.trim();
   }
 
   content.settings=s;
-
   await saveContent(['settings']);
 
  }catch(e){
@@ -327,7 +317,6 @@ $('#saveSettings').onclick=async()=>{
 
 function drawServices(){
  const host=$('#serviceEditor');
-
  if(!host)return;
 
  host.replaceChildren();
@@ -358,7 +347,6 @@ function drawServices(){
     return status('A category with that name already exists.');
 
    const entries=content.services[category];
-
    delete content.services[category];
    content.services[next]=entries;
 
@@ -409,7 +397,6 @@ function drawServices(){
    });
 
    const enabled=document.createElement('label');
-
    enabled.style.cssText='display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap';
 
    const toggle=document.createElement('input');
@@ -437,9 +424,7 @@ function drawServices(){
      return;
 
     content.services[category].splice(i,1);
-
     content.disabledServices=content.disabledServices.filter(x=>x!==category+'::'+item);
-
     drawServices();
    };
 
@@ -513,7 +498,6 @@ function sections(){
 
 function drawSections(){
  const list=$('#portfolioSectionList');
-
  if(!list)return;
 
  list.replaceChildren();
@@ -541,8 +525,7 @@ function drawSections(){
    content.portfolioSections[i]=next;
 
    content.gallery.forEach(g=>{
-    if(g.section===name)
-     g.section=next;
+    if(g.section===name)g.section=next;
    });
 
    drawSections();
@@ -578,7 +561,6 @@ $('#addPortfolioSection').onclick=()=>{
   return status('That section already exists.');
 
  content.portfolioSections.push(name);
-
  drawSections();
  drawGallery();
 };
@@ -595,7 +577,6 @@ $('#savePortfolioSections').onclick=async()=>{
 
 function drawGallery(){
  const host=$('#galleryList');
-
  if(!host)return;
 
  host.replaceChildren();
@@ -628,11 +609,9 @@ function drawGallery(){
 
   edit.onclick=()=>{
    const nextTitle=prompt('Photo title:',photo.title||'');
-
    if(nextTitle===null)return;
 
    const nextSection=prompt('Section:',photo.section||'');
-
    if(nextSection===null)return;
 
    photo.title=nextTitle.trim();
@@ -716,7 +695,6 @@ $('#backupGallery').onclick=()=>{
  a.download='sujatha-portfolio-backup-'+new Date().toISOString().slice(0,10)+'.json';
 
  a.click();
-
  URL.revokeObjectURL(a.href);
 
  status('Gallery listing backup downloaded. This contains image URLs and metadata, not the image files themselves.');
@@ -778,10 +756,7 @@ function esc(s){
  }[c]));
 }
 
-/* ---------------- CALENDAR ---------------- */
-
-let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
-let selectedCalendarDate='';
+/* ---------------- CALENDAR EVENTS ---------------- */
 
 function calendarEvents(){
  const events=[];
@@ -837,18 +812,23 @@ function localDateLabel(iso){
  });
 }
 
+/* ---------------- DRAW CALENDAR ---------------- */
+
 function drawCalendar(){
  const grid=$('#calendarGrid');
-
  if(!grid)return;
 
  const year=calendarMonth.getFullYear();
  const month=calendarMonth.getMonth();
 
- $('#calendarMonth').textContent=calendarMonth.toLocaleDateString(undefined,{
-  month:'long',
-  year:'numeric'
- });
+ const monthElement=$('#calendarMonth');
+
+ if(monthElement){
+  monthElement.textContent=calendarMonth.toLocaleDateString(undefined,{
+   month:'long',
+   year:'numeric'
+  });
+ }
 
  const first=new Date(year,month,1).getDay();
  const days=new Date(year,month+1,0).getDate();
@@ -904,9 +884,10 @@ function drawCalendar(){
  drawCalendarDetails(selectedCalendarDate||new Date().toISOString().slice(0,10));
 }
 
+/* ---------------- CALENDAR BOOKING DETAILS ---------------- */
+
 function drawCalendarDetails(date){
  const host=$('#calendarDetails');
-
  if(!host)return;
 
  host.replaceChildren();
@@ -958,6 +939,8 @@ function drawCalendarDetails(date){
  });
 }
 
+/* ---------------- CALENDAR NAVIGATION ---------------- */
+
 $('#calendarPrev').onclick=()=>{
  calendarMonth.setMonth(calendarMonth.getMonth()-1);
  drawCalendar();
@@ -984,7 +967,6 @@ async function loadBookings(){
 
  try{
   const response=await api('/rest/v1/makeup_bookings?select=*');
-
   const result=unwrapBookings(response);
 
   if(result===null){
@@ -1019,7 +1001,6 @@ async function loadBookings(){
 
 function drawBookings(){
  const host=$('#bookingList');
-
  if(!host)return;
 
  host.replaceChildren();
